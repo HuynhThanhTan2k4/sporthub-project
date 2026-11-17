@@ -21,12 +21,22 @@ export function buildFieldSearchParams(filters = {}) {
   appendParamValues(params, "time", filters.startTime);
   appendParamValues(params, "type", filters.fieldTypes ?? filters.fieldType);
 
+  const pageNumber = Number.parseInt(filters.page, 10);
+  if (Number.isFinite(pageNumber) && pageNumber > 1) {
+    params.set("page", String(pageNumber));
+  }
+
+  if (typeof filters.sort === "string" && filters.sort.trim()) {
+    params.set("sort", filters.sort.trim());
+  }
+
   return params;
 }
 
 export function readFieldSearchParams(searchParams) {
   const wards = searchParams.getAll("ward").filter(Boolean);
   const fieldTypes = searchParams.getAll("type").filter(Boolean);
+  const parsedPage = Number.parseInt(searchParams.get("page") || "1", 10);
 
   return {
     fieldName: searchParams.get("q") || "",
@@ -36,5 +46,7 @@ export function readFieldSearchParams(searchParams) {
     startTime: searchParams.get("time") || "",
     fieldType: fieldTypes[0] || "",
     fieldTypes,
+    page: Number.isFinite(parsedPage) && parsedPage > 1 ? parsedPage : 1,
+    sort: searchParams.get("sort") || "",
   };
 }

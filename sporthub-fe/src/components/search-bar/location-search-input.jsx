@@ -1,15 +1,6 @@
 import { useMemo } from "react";
 import { MapPin, Search, X } from "lucide-react";
-
-// ===== 1. HÀM CHUẨN HÓA CHỮ KHÔNG DẤU ĐỂ LỌC GỢI Ý =====
-function normalizeText(value = "") {
-  return value
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d");
-}
+import { filterWardOptions } from "../../utils/text-utils";
 
 // ===== 2. COMPONENT Ô TÌM TÊN SÂN & PHƯỜNG / KHU VỰC =====
 export default function LocationSearchInput({
@@ -30,13 +21,7 @@ export default function LocationSearchInput({
     if (ward || !fieldName.trim()) {
       return wardOptions.slice(0, 12);
     }
-
-    const keyword = normalizeText(fieldName);
-    return wardOptions.filter((item) => {
-      const wardText = normalizeText(item.ward);
-      const legacyText = normalizeText(item.legacyArea);
-      return wardText.includes(keyword) || legacyText.includes(keyword);
-    });
+    return filterWardOptions(wardOptions, fieldName);
   }, [wardOptions, ward, fieldName]);
 
   return (

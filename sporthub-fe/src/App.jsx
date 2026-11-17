@@ -6,7 +6,7 @@ import SearchResultsPage from "./pages/search-results/search-results";
 import { AuthProvider } from "./contexts/auth-context";
 
 function ScrollToLocation() {
-  const { pathname, hash, key } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
     if (hash) {
@@ -17,7 +17,7 @@ function ScrollToLocation() {
       }
     }
     window.scrollTo(0, 0);
-  }, [pathname, hash, key]);
+  }, [pathname, hash]);
 
   return null;
 }

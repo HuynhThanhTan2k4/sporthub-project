@@ -34,11 +34,16 @@ public class FieldService {
     @Transactional(readOnly = true)
     public List<FieldResponse> getFields(String q, List<String> wards, List<String> types) {
         Specification<Field> spec = FieldSpecification.buildFilter(q, wards, types);
-        return fieldRepository.findAll(spec, DEFAULT_FIELD_SORT)
-                .stream()
+        boolean hasKeyword = q != null && !q.trim().isEmpty();
+        List<Field> fields = hasKeyword
+                ? fieldRepository.findAll(spec)
+                : fieldRepository.findAll(spec, DEFAULT_FIELD_SORT);
+
+        return fields.stream()
                 .map(this::mapToResponse)
                 .toList();
     }
+
     // ===== 2. LẤY DANH SÁCH PHƯỜNG/XÃ ĐANG CÓ SÂN =====
     @Transactional(readOnly = true)
     public List<WardOptionResponse> getWardOptions() {
