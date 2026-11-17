@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+/* ===== 1. DESIGN TOKENS ===== */
+@theme {
+  /* 1.1. Typography */
+  --font-body: "Manrope", sans-serif;
+  --font-heading: "Barlow Condensed", sans-serif;
+  --font-logo: "Permanent Marker", cursive;
+
+  /* 1.2. Brand greens */
+  --color-dark-emerald: #0e241f;
+  --color-forest: #18382d;
+  --color-emerald: #295a50;
+  --color-muted-emerald: #406a5c;
+
+  /* 1.3. Light greens and page background */
+  --color-soft-green: #8fb9a8;
+  --color-light-green: #cfe5da;
+  --color-pale-green: #eaf4ee;
+  --color-mint: #cbe3d5;
+  --color-page: #f6faf7;
+
+  /* 1.4. Accents and text */
+  --color-gold: #c9a227;
+  --color-champagne: #d8b866;
+  --color-ink: #252c29;
+  --color-ink-muted: #52645b;
+}
+
+/* ===== 2. BASE STYLES ===== */
+@layer base {
+  body {
+    font-family: var(--font-body);
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--color-ink);
+    background-color: var(--color-page);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+  }
+}
+
+/* ===== 3. APPLICATION ROOT ===== */
+#root {
+  min-height: 100vh;
+}

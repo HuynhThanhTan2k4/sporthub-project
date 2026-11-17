@@ -1,0 +1,1 @@
+Chứa các component dùng chung giữa nhiều trang hoặc chức năng.
