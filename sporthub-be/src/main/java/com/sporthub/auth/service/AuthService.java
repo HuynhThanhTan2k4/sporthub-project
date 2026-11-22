@@ -69,8 +69,8 @@ public class AuthService {
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         user.setRole(request.getRole());
         // Nếu là Chủ sân bóng thì trạng thái là chờ duyệt (PENDING_APPROVAL), Người chơi là ACTIVE
-        String trangThai = "FIELD_OWNER".equals(request.getRole()) ? "PENDING_APPROVAL" : "ACTIVE";
-        user.setStatus(trangThai);
+        String accountStatus = "FIELD_OWNER".equals(request.getRole()) ? "PENDING_APPROVAL" : "ACTIVE";
+        user.setStatus(accountStatus);
         user.setCreatedAt(OffsetDateTime.now(ZoneOffset.UTC));
 
         return userRepository.save(user).getId();

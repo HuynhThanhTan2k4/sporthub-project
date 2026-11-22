@@ -7,7 +7,7 @@ import {
 } from "../../../constants/field-options";
 import { useClickOutside } from "../../../hooks/use-click-outside";
 import Pagination from "../../../components/ui/pagination";
-import FieldCard from "../../../components/field-card";
+import FieldCard, { FieldCardSkeleton } from "../../../components/field-card";
 
 const FIELD_TYPE_LABELS = Object.fromEntries(
   FIELD_TYPE_OPTIONS.map((item) => [item.value, item.label])
@@ -51,11 +51,6 @@ export default function SearchFieldList({
 
   const selectedSortOption = SORT_OPTIONS.find((item) => item.value === sortBy);
 
-  const hasKeywordConflict =
-    Boolean(activeFilters.fieldName) &&
-    ((activeFilters.wards?.length || 0) > 0 ||
-      (activeFilters.fieldTypes?.length || 0) > 0);
-
   const filterChips = [
     ...(activeFilters.fieldName
       ? [{ type: "q", value: activeFilters.fieldName, label: `Từ khóa: "${activeFilters.fieldName}"` }]
@@ -78,11 +73,23 @@ export default function SearchFieldList({
       <div className="flex flex-col gap-3 rounded-2xl border border-light-green bg-page px-4 py-3.5 sm:px-5 sm:py-4 shadow-[0_2px_8px_rgba(24,56,45,0.04)] sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:min-h-[30px]">
           <p className="font-body text-sm text-ink-muted">
-            Tìm thấy{" "}
-            <span className="font-semibold text-emerald">
-              {sortedFields.length} sân
-            </span>{" "}
-            phù hợp{filterChips.length > 0 ? ":" : ""}
+            {isLoading ? (
+              <span className="font-semibold text-emerald">
+                Đang tải...
+              </span>
+            ) : error ? (
+              <span className="text-ink-muted">
+                Chưa tải được kết quả tìm kiếm
+              </span>
+            ) : (
+              <>
+                Tìm thấy{" "}
+                <span className="font-semibold text-emerald">
+                  {sortedFields.length} sân
+                </span>{" "}
+                phù hợp{filterChips.length > 0 ? ":" : ""}
+              </>
+            )}
           </p>
 
           {filterChips.map((chip) => (
@@ -156,14 +163,11 @@ export default function SearchFieldList({
         </div>
       </div>
 
-      {/* Trạng thái đang tải */}
+      {/* Trạng thái đang tải  */}
       {isLoading && (
         <div className="mt-4 sm:mt-6 grid grid-cols-1 gap-3.5 sm:gap-6 md:grid-cols-2">
-          {[1, 2, 3, 4].map((idx) => (
-            <div
-              key={idx}
-              className="h-72 rounded-2xl border border-light-green bg-page/70 animate-pulse"
-            />
+          {[1, 2, 3, 4, 5, 6].map((idx) => (
+            <FieldCardSkeleton key={idx} />
           ))}
         </div>
       )}
@@ -175,25 +179,10 @@ export default function SearchFieldList({
         </div>
       )}
 
-      {/* Trạng thái không có sân phù hợp (có hỗ trợ bỏ nhanh từ khóa nếu lọc chéo) */}
+      {/* Trạng thái không có sân phù hợp */}
       {!isLoading && !error && sortedFields.length === 0 && (
         <div className="mt-6 rounded-2xl border border-light-green bg-white p-8 text-center font-body text-sm text-ink-muted">
-          <p>
-            Không tìm thấy cụm sân nào phù hợp với điều kiện hiện tại.
-            {hasKeywordConflict
-              ? ` Hiện kết quả đang kết hợp đồng thời từ khóa "${activeFilters.fieldName}" với các bộ lọc đã chọn.`
-              : " Bạn thử xóa bớt bộ lọc hoặc tìm từ khóa khác nhé."}
-          </p>
-
-          {hasKeywordConflict && onRemoveFilter && (
-            <button
-              type="button"
-              onClick={() => onRemoveFilter("q", activeFilters.fieldName)}
-              className="mt-4 inline-flex items-center rounded-xl border border-emerald bg-pale-green px-4 py-2 font-body text-xs font-semibold text-forest hover:bg-emerald hover:text-white transition-colors cursor-pointer"
-            >
-              Xóa từ khóa "{activeFilters.fieldName}" để xem theo bộ lọc
-            </button>
-          )}
+          Không tìm thấy cụm sân nào phù hợp với điều kiện hiện tại. Bạn thử xóa bớt bộ lọc hoặc tìm từ khóa khác nhé.
         </div>
       )}
 

@@ -7,8 +7,7 @@ import java.util.regex.Pattern;
 public final class TextNormalizer {
 
     private static final Pattern COMBINING_MARKS = Pattern.compile("\\p{InCombiningDiacriticalMarks}+");
-
-    private TextNormalizer() {}
+    private static final Pattern GLUED_ADMIN_NUMBER = Pattern.compile("\\b(quan|phuong)(\\d+)\\b");
 
     // ===== CHUẨN HÓA CHUỖI TIẾNG VIỆT: BỎ DẤU, CHUYỂN CHỮ THƯỜNG =====
     public static String normalize(String input) {
@@ -17,8 +16,10 @@ public final class TextNormalizer {
         }
         String trimmed = input.trim().toLowerCase(Locale.ROOT);
         String decomposed = Normalizer.normalize(trimmed, Normalizer.Form.NFD);
-        return COMBINING_MARKS.matcher(decomposed)
+        String unaccented = COMBINING_MARKS.matcher(decomposed)
                 .replaceAll("")
-                .replace('đ', 'd');
+                .replace('đ', 'd')
+                .replaceAll("\\s+", " ");
+        return GLUED_ADMIN_NUMBER.matcher(unaccented).replaceAll("$1 $2");
     }
 }

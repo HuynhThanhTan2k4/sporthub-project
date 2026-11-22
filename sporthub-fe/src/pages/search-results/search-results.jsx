@@ -1,69 +1,88 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { getFields } from "../../services/field-api";
+import { useFieldSearch } from "../../hooks/use-field-search";
 import { buildFieldSearchParams, readFieldSearchParams } from "../../utils/search-params";
 import SearchHeader from "./components/search-header";
 import SearchFilters from "./components/search-filters";
 import SearchFieldList from "./components/search-field-list";
 
+const MIN_FILTER_LOADING_MS = 500;
+
 export default function SearchResultsPage() {
-  const [fetchState, setFetchState] = useState({
-    queryKey: null,
-    fields: [],
-    error: "",
-  });
-  
+
   const [searchParams, setSearchParams] = useSearchParams();
+  const [searchBarVersion, setSearchBarVersion] = useState(0);
   const resultsRef = useRef(null);
 
   const initialValues = readFieldSearchParams(searchParams);
-  // Tách riêng queryKey cho API (không chứa page) để bấm chuyển trang không gọi lại Backend
-  const apiQueryKey = buildFieldSearchParams({
+  
+  // 1. Key dành riêng cho API Backend (chỉ đổi khi điều kiện lọc q / wards / types thay đổi)
+  const filterQueryKey = buildFieldSearchParams({
     fieldName: initialValues.fieldName,
     wards: initialValues.wards,
     fieldTypes: initialValues.fieldTypes,
   }).toString();
-  const isLoading = fetchState.queryKey === null;
+
+  // 2. Key dành cho giao diện (đổi khi lọc, sắp xếp hoặc chuyển trang -> đều chạy Skeleton 500ms)
+  const viewQueryKey = buildFieldSearchParams({
+    fieldName: initialValues.fieldName,
+    wards: initialValues.wards,
+    fieldTypes: initialValues.fieldTypes,
+    sort: initialValues.sort,
+    page: initialValues.page,
+  }).toString();
+
+  // 3. LẤY DỮ LIỆU THEO BỘ LỌC 
+  const {
+    fields,
+    error,
+    isLoading: isFetching,
+  } = useFieldSearch(filterQueryKey);
+
+  // ===== 4. GIỮ SKELETON TỐI THIỂU 500MS CHO MỖI LẦN ĐỔI GIAO DIỆN =====
+  const [loadingView, setLoadingView] = useState({
+    queryKey: viewQueryKey,
+    isPending: true,
+  });
+
+  // Đặt lại ngay khi key đổi, tránh hiển thị kết quả trước khi timer bắt đầu.
+  // Điều kiện này cũng xử lý trường hợp chuyển nhanh A → B → A.
+  if (loadingView.queryKey !== viewQueryKey) {
+    setLoadingView({
+      queryKey: viewQueryKey,
+      isPending: true,
+    });
+  }
 
   useEffect(() => {
-    let isCancelled = false;
-    const currentFilters = readFieldSearchParams(new URLSearchParams(apiQueryKey));
+    const timerId = setTimeout(() => {
+      setLoadingView((current) =>
+        current.queryKey === viewQueryKey
+          ? { ...current, isPending: false }
+          : current
+      );
+    }, MIN_FILTER_LOADING_MS);
 
-    getFields({
-      q: currentFilters.fieldName,
-      wards: currentFilters.wards,
-      types: currentFilters.fieldTypes,
-    })
-      .then((result) => {
-        if (!isCancelled) {
-          setFetchState({ queryKey: apiQueryKey, fields: result, error: "" });
-        }
-      })
-      .catch((err) => {
-        if (!isCancelled) {
-          setFetchState({
-            queryKey: apiQueryKey,
-            fields: [],
-            error: err.message || "Không thể tải danh sách sân bóng.",
-          });
-        }
-      });
+    return () => clearTimeout(timerId);
+  }, [viewQueryKey]);
 
-    return () => {
-      isCancelled = true;
-    };
-  }, [apiQueryKey]);
+  const isWaitingForSkeleton =
+    loadingView.queryKey !== viewQueryKey || loadingView.isPending;
+
+  // Lỗi của request hiện tại được hiển thị ngay, không phải chờ timer.
+  const isLoading = isFetching || (!error && isWaitingForSkeleton);
 
   useLayoutEffect(() => {
-    if (fetchState.queryKey === null || !resultsRef.current) return;
+    if (!resultsRef.current) return;
     const resultsTop =
       resultsRef.current.getBoundingClientRect().top + window.scrollY - 84;
     if (window.scrollY > resultsTop) {
-      window.scrollTo({ top: Math.max(0, resultsTop), behavior: "instant" });
+      window.scrollTo({ top: Math.max(0, resultsTop), behavior: "smooth" });
     }
-  }, [fetchState.queryKey]);
+  }, [viewQueryKey]);
 
   const handleSearch = (filters) => {
+    setSearchBarVersion((prev) => prev + 1);
     setSearchParams(buildFieldSearchParams({ ...filters, page: 1 }));
   };
 
@@ -95,16 +114,12 @@ export default function SearchResultsPage() {
   };
 
   const handleResetFilters = () => {
+    setSearchBarVersion((prev) => prev + 1);
     setSearchParams({});
   };
 
   const handlePageChange = (nextPage) => {
     setSearchParams(buildFieldSearchParams({ ...initialValues, page: nextPage }));
-    if (resultsRef.current) {
-      const resultsTop =
-        resultsRef.current.getBoundingClientRect().top + window.scrollY - 84;
-      window.scrollTo({ top: Math.max(0, resultsTop), behavior: "smooth" });
-    }
   };
 
   const handleSortChange = (nextSort) => {
@@ -115,7 +130,11 @@ export default function SearchResultsPage() {
 
   return (
     <div className="bg-pale-green text-ink">
-      <SearchHeader initialValues={initialValues} onSearch={handleSearch} />
+      <SearchHeader
+        initialValues={initialValues}
+        resetVersion={searchBarVersion}
+        onSearch={handleSearch}
+      />
 
       <section
         ref={resultsRef}
@@ -129,9 +148,9 @@ export default function SearchResultsPage() {
             onResetFilters={handleResetFilters}
           />
           <SearchFieldList
-            fields={fetchState.fields}
+            fields={fields}
             isLoading={isLoading}
-            error={fetchState.error}
+            error={error}
             activeFilters={initialValues}
             currentPage={initialValues.page}
             sortBy={initialValues.sort}

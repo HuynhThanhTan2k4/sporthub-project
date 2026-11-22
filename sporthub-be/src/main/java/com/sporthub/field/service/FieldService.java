@@ -30,14 +30,17 @@ public class FieldService {
             Sort.Order.desc("reviewsCount")
     );
 
-    // ===== 1. LẤY DANH SÁCH SÂN BÓNG (CÓ HỖ TRỢ LỌC ĐỘNG) =====
+    // ===== 1. LẤY DANH SÁCH SÂN BÓNG (TÌM KIẾM 2 TẦNG) =====
     @Transactional(readOnly = true)
     public List<FieldResponse> getFields(String q, List<String> wards, List<String> types) {
-        Specification<Field> spec = FieldSpecification.buildFilter(q, wards, types);
-        boolean hasKeyword = q != null && !q.trim().isEmpty();
-        List<Field> fields = hasKeyword
-                ? fieldRepository.findAll(spec)
-                : fieldRepository.findAll(spec, DEFAULT_FIELD_SORT);
+        Specification<Field> strictSpec = FieldSpecification.buildStrictFilter(q, wards, types);
+        List<Field> fields = fieldRepository.findAll(strictSpec, DEFAULT_FIELD_SORT);
+
+        // Chỉ khi Tầng 1 không có kết quả và từ khóa hợp lệ mới kích hoạt Tầng 2 (chữa lỗi chính tả)
+        if (fields.isEmpty() && FieldSpecification.canUseFuzzyFallback(q)) {
+            Specification<Field> fuzzySpec = FieldSpecification.buildFuzzyFilter(q, wards, types);
+            fields = fieldRepository.findAll(fuzzySpec);
+        }
 
         return fields.stream()
                 .map(this::mapToResponse)
@@ -62,7 +65,7 @@ public class FieldService {
     // ===== 4. CHUYỂN ĐỔI ENTITY SANG DTO CHO FRONTEND =====
     private FieldResponse mapToResponse(Field field) {
         String rawTypes = field.getFieldTypes() == null ? "" : field.getFieldTypes();
-        List<String> danhSachLoaiSan = Arrays.stream(rawTypes.split(","))
+        List<String> fieldTypes = Arrays.stream(rawTypes.split(","))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
                 .toList();
@@ -78,7 +81,7 @@ public class FieldService {
                 field.getReviewsCount(),
                 field.getCoverImage(),
                 field.getGoogleMapsUrl(),
-                danhSachLoaiSan
+                fieldTypes
         );
     }
 

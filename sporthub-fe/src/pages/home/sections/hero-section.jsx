@@ -8,7 +8,11 @@ export default function HeroSection() {
   const [quickSelection, setQuickSelection] = useState({ ward: "", version: 0 });
   const navigate = useNavigate();
 
-  const wardOptions = useFieldWards();
+  const {
+    wardOptions,
+    isLoading: isLoadingWards,
+    error: wardsError,
+  } = useFieldWards();
   const popularWards = wardOptions.slice(0, 5);
 
   const handleSearch = (filters) => {
@@ -60,34 +64,36 @@ export default function HeroSection() {
         </div>
 
         {/* 2.5. Gợi ý chọn nhanh phường tìm nhiều */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2 font-body text-xs text-light-green">
-          <span className="font-heading text-base font-semibold tracking-wide text-white/90">
-            Tìm nhiều:
-          </span>
-          {popularWards.map((wardItem) => {
-            const isSelected = quickSelection.ward === wardItem.ward;
+        {!isLoadingWards && !wardsError && popularWards.length > 0 && (
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2 font-body text-xs text-light-green">
+            <span className="font-heading text-base font-semibold tracking-wide text-white/90">
+              Tìm nhiều:
+            </span>
+            {popularWards.map((wardItem) => {
+              const isSelected = quickSelection.ward === wardItem.ward;
 
-            return (
-              <button
-                key={wardItem.ward}
-                type="button"
-                onClick={() =>
-                  setQuickSelection((prev) => ({
-                    ward: wardItem.ward,
-                    version: prev.version + 1,
-                  }))
-                }
-                className={`rounded-full border px-2.5 py-0.5 text-xs font-medium transition-all cursor-pointer ${
-                  isSelected
-                    ? "border-champagne bg-champagne/20 text-champagne"
-                    : "border-white/20 bg-white/10 text-light-green hover:border-champagne hover:text-champagne hover:bg-white/15"
-                }`}
-              >
-                {wardItem.ward}
-              </button>
-            );
-          })}
-        </div>
+              return (
+                <button
+                  key={wardItem.ward}
+                  type="button"
+                  onClick={() =>
+                    setQuickSelection((prev) => ({
+                      ward: wardItem.ward,
+                      version: prev.version + 1,
+                    }))
+                  }
+                  className={`rounded-full border px-2.5 py-0.5 text-xs font-medium transition-all cursor-pointer ${
+                    isSelected
+                      ? "border-champagne bg-champagne/20 text-champagne"
+                      : "border-white/20 bg-white/10 text-light-green hover:border-champagne hover:text-champagne hover:bg-white/15"
+                  }`}
+                >
+                  {wardItem.ward}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

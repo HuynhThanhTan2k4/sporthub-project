@@ -40,11 +40,9 @@ export function readFieldSearchParams(searchParams) {
 
   return {
     fieldName: searchParams.get("q") || "",
-    ward: wards[0] || "",
     wards,
     playDate: searchParams.get("date") || "",
     startTime: searchParams.get("time") || "",
-    fieldType: fieldTypes[0] || "",
     fieldTypes,
     page: Number.isFinite(parsedPage) && parsedPage > 1 ? parsedPage : 1,
     sort: searchParams.get("sort") || "",

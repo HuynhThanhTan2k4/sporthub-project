@@ -29,10 +29,10 @@ export default function SearchBar({ quickSelection = null, initialValues = {}, o
 
   const [filters, setFilters] = useState({
     fieldName: initialValues.fieldName || "",
-    ward: quickSelection?.ward || initialValues.ward || "",
+    ward: quickSelection?.ward || "",
     playDate: initialValues.playDate || TODAY_DATE,
     startTime: initialValues.startTime || "",
-    fieldType: initialValues.fieldType || "",
+    fieldType: "",
   });
 
   const [openPanel, setOpenPanel] = useState(null);
@@ -50,7 +50,11 @@ export default function SearchBar({ quickSelection = null, initialValues = {}, o
 
   const showValidationError = isValidationVisible && !hasAnyFilter;
 
-  const wardOptions = useFieldWards();
+  const {
+    wardOptions,
+    isLoading: isLoadingWards,
+    error: wardsError,
+  } = useFieldWards();
 
   const handleDismissOverlays = () => {
     setOpenPanel(null);
@@ -145,6 +149,8 @@ export default function SearchBar({ quickSelection = null, initialValues = {}, o
             fieldName={filters.fieldName}
             ward={filters.ward}
             wardOptions={wardOptions}
+            isLoadingWards={isLoadingWards}
+            wardsError={wardsError}
             isOpen={openPanel === "location"}
             showValidationError={showValidationError}
             onOpen={handleOpenLocationPanel}

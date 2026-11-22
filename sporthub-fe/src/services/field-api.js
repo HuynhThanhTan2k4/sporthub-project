@@ -35,17 +35,43 @@ export async function getFields({ q = "", wards = [], types = [] } = {}) {
   const rawFields = await apiClient.get(query ? `/fields?${query}` : "/fields", {
     skipAuth: true,
   });
-  return Array.isArray(rawFields) ? rawFields.map(normalizeField) : [];
+  if (!Array.isArray(rawFields)) {
+    throw new Error("Dữ liệu danh sách sân bóng từ máy chủ không đúng định dạng.");
+  }
+
+  return rawFields.map(normalizeField);
 }
 
-// ===== 3. LẤY TOP 3 SÂN BÓNG NỔI BẬT CHO TRANG CHỦ (GET /api/fields/featured) =====
-export async function getFeaturedFields() {
-  const rawFields = await apiClient.get("/fields/featured", { skipAuth: true });
-  return Array.isArray(rawFields) ? rawFields.map(normalizeField) : [];
+let pendingFeaturedPromise = null;
+
+// ===== 3. LẤY TOP 3 SÂN BÓNG NỔI BẬT CHO TRANG CHỦ =====
+export function getFeaturedFields() {
+  if (!pendingFeaturedPromise) {
+    pendingFeaturedPromise = apiClient
+      .get("/fields/featured", { skipAuth: true })
+      .then((rawFields) => {
+        if (!Array.isArray(rawFields)) {
+          throw new Error("Dữ liệu sân bóng nổi bật từ máy chủ không đúng định dạng.");
+        }
+        return rawFields.map(normalizeField);
+      })
+      .finally(() => {
+        pendingFeaturedPromise = null;
+      });
+  }
+
+  return pendingFeaturedPromise;
 }
 
-// ===== 4. LẤY DANH SÁCH PHƯỜNG/XÃ ĐANG CÓ SÂN (GET /api/fields/wards) =====
+// ===== 4. LẤY DANH SÁCH PHƯỜNG/XÃ ĐANG CÓ SÂN =====
 export async function getFieldWards() {
-  const rawWards = await apiClient.get("/fields/wards", { skipAuth: true });
-  return Array.isArray(rawWards) ? rawWards : [];
+  const rawWards = await apiClient.get("/fields/wards", {
+    skipAuth: true,
+  });
+
+  if (!Array.isArray(rawWards)) {
+    throw new Error("Dữ liệu danh sách phường/xã từ máy chủ không đúng định dạng.");
+  }
+
+  return rawWards;
 }

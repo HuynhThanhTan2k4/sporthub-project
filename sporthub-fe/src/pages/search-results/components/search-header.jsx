@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import SearchBar from "../../../components/search-bar/search-bar";
 
 // ===== KHỐI HEADER & THANH TÌM KIẾM TRANG KẾT QUẢ =====
-export default function SearchHeader({ initialValues = {}, onSearch }) {
+export default function SearchHeader({ initialValues = {}, resetVersion = 0, onSearch }) {
   return (
     <section
       aria-label="Thanh tìm kiếm sân bóng"
@@ -41,7 +41,7 @@ export default function SearchHeader({ initialValues = {}, onSearch }) {
         </div>
 
         <SearchBar
-          key={`${initialValues.fieldName || ""}|${initialValues.ward || ""}|${initialValues.playDate || ""}|${initialValues.startTime || ""}|${initialValues.fieldType || ""}`}
+          key={`${initialValues.fieldName || ""}|${initialValues.playDate || ""}|${initialValues.startTime || ""}|${resetVersion}`}
           initialValues={initialValues}
           onSearch={onSearch}
         />

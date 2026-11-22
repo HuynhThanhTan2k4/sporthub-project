@@ -14,9 +14,12 @@ export default function AuthModal({
   const [isMounted, setIsMounted] = useState(isOpen);
   const [isAnimating, setIsAnimating] = useState(false);
 
-  // Điều chỉnh state khi prop isOpen thay đổi mà không cần Effect (Chuẩn React 19)
+  // Điều chỉnh state khi prop isOpen thay đổi mà không gọi setState đồng bộ trong Effect (Chuẩn React 19)
   if (isOpen && !isMounted) {
     setIsMounted(true);
+  }
+  if (!isOpen && isAnimating) {
+    setIsAnimating(false);
   }
 
   useEffect(() => {
@@ -38,8 +41,7 @@ export default function AuthModal({
         document.body.style.overflow = previousOverflow;
         window.removeEventListener("keydown", handleKeyDown);
       };
-    } else {
-      setIsAnimating(false);
+    } else if (isMounted) {
       // Chờ hiệu ứng mờ dần 250ms hoàn tất rồi mới dọn dẹp DOM và reset form
       const timer = setTimeout(() => {
         setIsMounted(false);
@@ -49,7 +51,7 @@ export default function AuthModal({
       }, 250);
       return () => clearTimeout(timer);
     }
-  }, [isOpen, defaultMode, onClose]);
+  }, [isOpen, isMounted, defaultMode, onClose]);
 
   if (!isMounted) return null;
 

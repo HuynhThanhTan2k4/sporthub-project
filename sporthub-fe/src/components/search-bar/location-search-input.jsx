@@ -7,6 +7,8 @@ export default function LocationSearchInput({
   fieldName = "",
   ward = "",
   wardOptions = [],
+  isLoadingWards = false,
+  wardsError = "",
   isOpen = false,
   showValidationError = false,
   onOpen,
@@ -81,7 +83,25 @@ export default function LocationSearchInput({
               : "Gợi ý phường phù hợp"}
           </div>
 
-          {filteredWardOptions.length > 0 ? (
+          {isLoadingWards ? (
+            <p
+              role="status"
+              className="px-2.5 py-2.5 font-body text-xs text-ink-muted leading-relaxed"
+            >
+              Đang tải danh sách phường...
+            </p>
+          ) : wardsError ? (
+            <p
+              role="alert"
+              className="px-2.5 py-2.5 font-body text-xs text-red-600 leading-relaxed"
+            >
+              {wardsError}
+            </p>
+          ) : wardOptions.length === 0 ? (
+            <p className="px-2.5 py-2.5 font-body text-xs text-ink-muted leading-relaxed">
+              Chưa có phường/xã có sân bóng để hiển thị.
+            </p>
+          ) : filteredWardOptions.length > 0 ? (
             <div className="max-h-72 overflow-y-auto flex flex-col gap-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
               {filteredWardOptions.map((item) => {
                 const isSelected = ward === item.ward;

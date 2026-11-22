@@ -98,3 +98,41 @@ export default function FieldCard({ field, onBooking }) {
     </article>
   );
 }
+
+// ===== KHUNG XƯƠNG THẺ SÂN BÓNG (DÙNG CHUNG CHO TRANG CHỦ & TRANG TÌM KIẾM) =====
+export function FieldCardSkeleton() {
+  return (
+    <div
+      aria-hidden="true"
+      className="flex flex-col overflow-hidden rounded-2xl border border-light-green bg-page p-3 sm:p-0 shadow-[0_2px_8px_rgba(24,56,45,0.04)] h-full animate-pulse"
+    >
+      <div className="flex gap-3.5 sm:flex-col sm:gap-0 flex-1">
+        {/* Khung xương ảnh sân */}
+        <div className="h-26 w-28 shrink-0 rounded-xl sm:h-auto sm:w-full sm:rounded-none sm:aspect-16/10 bg-light-green/75" />
+
+        {/* Khung xương thông tin sân */}
+        <div className="flex min-w-0 flex-1 flex-col justify-between sm:p-5 sm:pb-0">
+          <div>
+            <div className="h-5 sm:h-7 w-3/4 rounded-lg bg-light-green/85" />
+            <div className="mt-2 sm:mt-2.5 h-3.5 sm:h-4 w-11/12 rounded-md bg-light-green/65" />
+          </div>
+
+          <div className="mt-2 sm:mt-4 flex items-center justify-between gap-2 rounded-lg sm:rounded-xl border border-light-green/60 bg-pale-green/60 px-2.5 py-1.5 sm:px-3.5 sm:py-2.5">
+            <div className="h-3.5 w-14 rounded bg-light-green/75" />
+            <div className="flex items-center gap-1.5">
+              <div className="h-5 sm:h-6 w-12 rounded-md bg-light-green/80" />
+              <div className="h-5 sm:h-6 w-12 rounded-md bg-light-green/80" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Khung xương chân thẻ */}
+      <div className="mt-2.5 pt-2.5 border-t border-light-green/60 sm:border-0 sm:mt-auto sm:p-5 sm:pt-4 flex items-center gap-2">
+        <div className="h-9 sm:h-10 w-28 rounded-xl bg-light-green/70" />
+        <div className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-xl bg-light-green/70" />
+        <div className="h-9 sm:h-10 flex-1 rounded-xl bg-light-green/85" />
+      </div>
+    </div>
+  );
+}

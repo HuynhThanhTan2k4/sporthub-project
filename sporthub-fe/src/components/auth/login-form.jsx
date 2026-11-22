@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
 import FormInput from "../ui/form-input";
-import { useAuth } from "../../contexts/auth-context";
+import { useAuth } from "../../hooks/use-auth";
 
 export default function LoginForm({
   onSwitchToRegister,

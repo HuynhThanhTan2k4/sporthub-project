@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import FieldCard from "../../../components/field-card";
+import FieldCard, { FieldCardSkeleton } from "../../../components/field-card";
 import { getFeaturedFields } from "../../../services/field-api";
 
 // ===== 1. KHỐI SECTION 3: SÂN BÓNG NỔI BẬT =====
@@ -60,10 +60,7 @@ export default function FeaturedFieldsSection() {
         {isLoading && (
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((idx) => (
-              <div
-                key={idx}
-                className="h-80 rounded-2xl border border-light-green bg-page/70 animate-pulse"
-              />
+              <FieldCardSkeleton key={idx} />
             ))}
           </div>
         )}

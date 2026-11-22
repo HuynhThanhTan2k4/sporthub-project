@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import AuthModal from "../components/auth/auth-modal";
 import UserMenu from "../components/navigation/user-menu";
 import { useState } from "react";
-import { useAuth } from "../contexts/auth-context";
+import { useAuth } from "../hooks/use-auth";
 
 const NAV_LINKS = [
   { to: "/home#trang-chu", label: "Trang chủ" },

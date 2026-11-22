@@ -1,7 +1,6 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { loginUser, getCurrentUser } from "../services/auth-api";
-
-const AuthContext = createContext(null);
+import { AuthContext } from "../hooks/use-auth";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -78,12 +77,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth phải được sử dụng bên trong AuthProvider");
-  }
-  return context;
 }

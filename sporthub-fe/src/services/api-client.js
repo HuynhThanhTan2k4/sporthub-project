@@ -30,7 +30,10 @@ function normalizeUrl(endpoint = "") {
 async function parseResponse(response) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const errorMessage = data.message || `Yêu cầu thất bại (${response.status}).`;
+    const errorMessage =
+      response.status >= 500 && response.status < 600
+        ? `Lỗi hệ thống (${response.status}).`
+        : data.message || `Yêu cầu thất bại (${response.status}).`;
     const error = new Error(errorMessage);
     error.status = response.status;
     error.data = data;

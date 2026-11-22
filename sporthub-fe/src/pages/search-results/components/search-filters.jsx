@@ -45,6 +45,8 @@ function FilterContent({
   selectedFieldTypes = [],
   selectedWards = [],
   wardOptions = [],
+  isLoadingWards = false,
+  wardsError = "",
   wardKeyword,
   onChangeWardKeyword,
   onToggleFieldType,
@@ -105,9 +107,17 @@ function FilterContent({
           )}
         </div>
 
-        {wardOptions.length === 0 ? (
-          <p className="mt-3 font-body text-xs text-ink-muted">
+        {isLoadingWards ? (
+          <p role="status" className="mt-3 font-body text-xs text-ink-muted">
             Đang tải danh sách phường...
+          </p>
+        ) : wardsError ? (
+          <p role="alert" className="mt-3 font-body text-xs text-red-600">
+            {wardsError}
+          </p>
+        ) : wardOptions.length === 0 ? (
+          <p className="mt-3 font-body text-xs text-ink-muted">
+            Chưa có phường/xã có sân bóng để hiển thị.
           </p>
         ) : filteredWards.length === 0 ? (
           <p className="mt-3 font-body text-xs text-ink-muted">
@@ -139,7 +149,11 @@ export default function SearchFilters({
   onResetFilters,
 }) {
   const [wardKeyword, setWardKeyword] = useState("");
-  const wardOptions = useFieldWards();
+  const {
+    wardOptions,
+    isLoading: isLoadingWards,
+    error: wardsError,
+  } = useFieldWards();
 
   const selectedFieldTypes = activeFilters.fieldTypes || [];
   const selectedWards = activeFilters.wards || [];
@@ -157,6 +171,8 @@ export default function SearchFilters({
     selectedFieldTypes,
     selectedWards,
     wardOptions,
+    isLoadingWards,
+    wardsError,
     wardKeyword,
     onChangeWardKeyword: setWardKeyword,
     onToggleFieldType,

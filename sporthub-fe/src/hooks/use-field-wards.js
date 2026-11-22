@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { getFieldWards } from "../services/field-api";
 
-// Lưu cache ngắn gọn trong phiên để HeroSection, SearchBar và SearchFilters không gọi lặp API
+// ===== 1. DÙNG CHUNG CACHE VÀ REQUEST ĐANG CHẠY =====
 let cachedWards = null;
 let pendingWardsPromise = null;
 
 function loadFieldWardsOnce() {
-  if (cachedWards) return Promise.resolve(cachedWards);
+  if (cachedWards !== null) {
+    return Promise.resolve(cachedWards);
+  }
+
   if (!pendingWardsPromise) {
     pendingWardsPromise = getFieldWards()
       .then((result) => {
@@ -17,22 +20,39 @@ function loadFieldWardsOnce() {
         pendingWardsPromise = null;
       });
   }
+
   return pendingWardsPromise;
 }
 
+// ===== 2. QUẢN LÝ DỮ LIỆU, TRẠNG THÁI TẢI VÀ LỖI =====
 export function useFieldWards() {
-  const [wardOptions, setWardOptions] = useState(() => cachedWards ?? []);
+  const [state, setState] = useState(() => ({
+    wardOptions: cachedWards ?? [],
+    isLoading: cachedWards === null,
+    error: "",
+  }));
 
   useEffect(() => {
-    if (cachedWards) return;
     let isCancelled = false;
 
     loadFieldWardsOnce()
-      .then((result) => {
-        if (!isCancelled) setWardOptions(result);
+      .then((wardOptions) => {
+        if (isCancelled) return;
+
+        setState({
+          wardOptions,
+          isLoading: false,
+          error: "",
+        });
       })
-      .catch(() => {
-        if (!isCancelled) setWardOptions([]);
+      .catch((err) => {
+        if (isCancelled) return;
+
+        setState({
+          wardOptions: [],
+          isLoading: false,
+          error: err.message || "Không thể tải danh sách phường/xã.",
+        });
       });
 
     return () => {
@@ -40,5 +60,5 @@ export function useFieldWards() {
     };
   }, []);
 
-  return wardOptions;
+  return state;
 }
