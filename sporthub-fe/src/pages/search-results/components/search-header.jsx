@@ -1,6 +1,5 @@
 
-import { Link } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
+import Breadcrumb from "../../../components/ui/breadcrumb";
 import SearchBar from "../../../components/search-bar/search-bar";
 
 // ===== KHỐI HEADER & THANH TÌM KIẾM TRANG KẾT QUẢ =====
@@ -13,21 +12,12 @@ export default function SearchHeader({ initialValues = {}, resetVersion = 0, onS
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mb-4 sm:mb-5 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <nav
-              aria-label="Breadcrumb"
-              className="flex items-center gap-1.5 font-body text-xs text-light-green/80"
-            >
-              <Link
-                to="/home"
-                className="hover:text-champagne transition-colors"
-              >
-                Trang chủ
-              </Link>
-              <ChevronRight size={13} className="text-light-green/50" />
-              <span className="font-semibold text-champagne">
-                Tìm kiếm sân bóng
-              </span>
-            </nav>
+            <Breadcrumb
+              items={[
+                { label: "Trang chủ", to: "/home" },
+                { label: "Tìm kiếm sân bóng" },
+              ]}
+            />
 
             <h1 className="mt-4 sm:mt-5 font-heading text-2xl sm:text-4xl font-bold uppercase tracking-wide text-white">
               Danh sách sân bóng tại{" "}

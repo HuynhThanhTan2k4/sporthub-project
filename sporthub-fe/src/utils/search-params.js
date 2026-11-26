@@ -19,7 +19,7 @@ export function buildFieldSearchParams(filters = {}) {
   appendParamValues(params, "ward", filters.wards ?? filters.ward);
   appendParamValues(params, "date", filters.playDate);
   appendParamValues(params, "time", filters.startTime);
-  appendParamValues(params, "type", filters.fieldTypes ?? filters.fieldType);
+  appendParamValues(params, "type", filters.fieldTypes);
 
   const pageNumber = Number.parseInt(filters.page, 10);
   if (Number.isFinite(pageNumber) && pageNumber > 1) {

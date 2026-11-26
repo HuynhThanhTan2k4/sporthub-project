@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import FieldCard, { FieldCardSkeleton } from "../../../components/field-card";
 import { getFeaturedFields } from "../../../services/field-api";
 
@@ -7,6 +8,7 @@ export default function FeaturedFieldsSection() {
   const [fields, setFields] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     let isCancelled = false;
@@ -83,7 +85,15 @@ export default function FeaturedFieldsSection() {
         {!isLoading && !error && fields.length > 0 && (
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {fields.map((field) => (
-              <FieldCard key={field.id} field={field} />
+              <FieldCard
+                key={field.id}
+                field={field}
+                onBooking={(selectedField) =>
+                  navigate(`/fields/${selectedField.id}`, {
+                    state: { field: selectedField },
+                  })
+                }
+              />
             ))}
           </div>
         )}

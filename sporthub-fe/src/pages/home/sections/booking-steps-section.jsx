@@ -7,7 +7,7 @@ const BOOKING_STEPS = [
     stepNumber: "01",
     title: "Nhập nhu cầu tìm sân",
     description:
-      "Tìm tên sân hoặc phường/khu vực, chọn ngày chơi, khung giờ bắt đầu và loại sân phù hợp với đội của bạn.",
+      "Tìm tên sân hoặc phường/khu vực, chọn ngày chơi và khung giờ bắt đầu phù hợp với đội của bạn.",
     Icon: Search,
   },
   {

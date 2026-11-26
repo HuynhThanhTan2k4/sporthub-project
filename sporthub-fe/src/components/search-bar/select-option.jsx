@@ -4,7 +4,7 @@ function normalizeOption(option) {
   return typeof option === "string" ? { value: option, label: option } : option;
 }
 
-// ===== COMPONENT CHỌN TÙY CHỌN (KHU VỰC, GIỜ, LOẠI SÂN) =====
+// ===== COMPONENT CHỌN TÙY CHỌN (KHUNG GIỜ BẮT ĐẦU) =====
 export default function SelectOption({
   label,
   icon: Icon,

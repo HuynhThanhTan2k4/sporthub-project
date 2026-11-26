@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { ArrowUpDown, Check, ChevronDown } from "lucide-react";
 import {
   FIELD_TYPE_OPTIONS,
@@ -26,6 +27,7 @@ export default function SearchFieldList({
 }) {
   const [isSortOpen, setIsSortOpen] = useState(false);
   const sortRef = useRef(null);
+  const navigate = useNavigate();
 
   useClickOutside(sortRef, () => setIsSortOpen(false), isSortOpen);
 
@@ -191,7 +193,18 @@ export default function SearchFieldList({
         <>
           <div className="mt-4 sm:mt-6 grid grid-cols-1 gap-3.5 sm:gap-6 md:grid-cols-2">
             {paginatedFields.map((field) => (
-              <FieldCard key={field.id} field={field} />
+              <FieldCard
+                key={field.id}
+                field={field}
+                onBooking={(selectedField) => {
+                  const query = activeFilters.playDate
+                    ? `?date=${encodeURIComponent(activeFilters.playDate)}`
+                    : "";
+                  navigate(`/fields/${selectedField.id}${query}`, {
+                    state: { field: selectedField },
+                  });
+                }}
+              />
             ))}
           </div>
 

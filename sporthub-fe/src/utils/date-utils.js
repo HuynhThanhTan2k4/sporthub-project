@@ -94,3 +94,18 @@ export function buildMonthCalendar(year, month) {
 
   return calendarCells;
 }
+
+// Cộng thêm số ngày từ chuỗi "YYYY-MM-DD"
+export function addDaysToDateString(baseDate, offsetDays) {
+  const [year, month, day] = baseDate.split("-").map(Number);
+  const date = new Date(year, month - 1, day + offsetDays);
+  return formatDateString(date.getFullYear(), date.getMonth() + 1, date.getDate());
+}
+
+// Nhãn thứ ngắn gọn cho thanh chọn ngày nhanh ("Hôm nay", "Thứ 6", "Chủ nhật")
+export function getShortWeekdayLabel(dateString) {
+  if (dateString === TODAY_DATE) return "Hôm nay";
+  const [year, month, day] = dateString.split("-").map(Number);
+  const dayOfWeek = getDayOfWeek(year, month, day);
+  return dayOfWeek === 0 ? "Chủ nhật" : `Thứ ${dayOfWeek + 1}`;
+}

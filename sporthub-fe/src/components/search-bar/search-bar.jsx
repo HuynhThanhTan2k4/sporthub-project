@@ -5,7 +5,7 @@ import { TODAY_DATE } from "../../utils/date-utils";
 import { useFieldWards } from "../../hooks/use-field-wards";
 import LocationSearchInput from "./location-search-input";
 import SelectOption from "./select-option";
-import CalendarPicker from "./calendar-picker";
+import DateInput from "./date-input";
 import { TIME_OPTIONS as BASE_TIME_OPTIONS } from "../../constants/field-options";
 
 // ===== 1. DANH SÁCH LỰA CHỌN CẤU HÌNH =====
@@ -151,7 +151,7 @@ export default function SearchBar({ quickSelection = null, initialValues = {}, o
 
         {/* 2.2. Ngày chơi */}
         <div className="lg:col-span-4">
-          <CalendarPicker
+          <DateInput
             value={filters.playDate}
             isOpen={openPanel === "play-date"}
             onToggle={() => handleTogglePanel("play-date")}

@@ -42,7 +42,7 @@ export default function FieldTypesSection() {
   const navigate = useNavigate();
 
   const handleSelectFieldType = (fieldTypeCode) => {
-    const query = buildFieldSearchParams({ fieldType: fieldTypeCode }).toString();
+    const query = buildFieldSearchParams({ fieldTypes: [fieldTypeCode] }).toString();
     navigate(`/fields?${query}`);
   };
   
