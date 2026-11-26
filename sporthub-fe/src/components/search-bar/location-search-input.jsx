@@ -45,7 +45,7 @@ export default function LocationSearchInput({
           aria-describedby={showValidationError ? "search-validation-tooltip" : undefined}
           onFocus={onOpen}
           onChange={(e) => onChangeText(e.target.value)}
-          placeholder="Tên sân, đường, phường..."
+          placeholder="Nhập tên sân, đường, phường..."
           className="w-full h-11 rounded-xl border border-white bg-white pl-3.5 pr-9 font-body text-sm font-medium text-ink placeholder:font-medium placeholder:text-ink-muted outline-none transition-all hover:border-forest/40 focus:border-forest focus:ring-2 focus:ring-forest/15"
         />
         {displayKeyword && (
@@ -77,7 +77,7 @@ export default function LocationSearchInput({
       {/* Bảng gợi ý Phường / Khu vực */}
       {isOpen && (
         <div className="absolute left-0 top-[calc(100%+8px)] z-50 w-full min-w-[270px] rounded-xl border border-light-green bg-white p-1.5 shadow-2xl font-body">
-          <div className="px-2.5 py-1.5 font-heading text-xs font-semibold uppercase tracking-wider text-ink-muted">
+          <div className="mb-1 border-b border-light-green/60 px-2.5 py-1.5 font-heading text-xs font-semibold uppercase tracking-wider text-ink-muted">
             {ward || !fieldName.trim()
               ? "Phường / Khu vực phổ biến"
               : "Gợi ý phường phù hợp"}
@@ -110,16 +110,21 @@ export default function LocationSearchInput({
                     key={item.ward}
                     type="button"
                     onClick={() => onSelectWard(item.ward)}
-                    className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors cursor-pointer ${
+                    className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors cursor-pointer ${
                       isSelected
                         ? "bg-emerald text-white"
                         : "text-ink hover:bg-pale-green hover:text-forest"
                     }`}
                   >
-                    <MapPin
-                      size={16}
-                      className={`shrink-0 ${isSelected ? "text-white" : "text-emerald"}`}
-                    />
+                    <span
+                      className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${
+                        isSelected
+                          ? "bg-white/15 text-white"
+                          : "bg-pale-green text-emerald"
+                      }`}
+                    >
+                      <MapPin size={15} />
+                    </span>
                     <div className="min-w-0 flex-1">
                       <div
                         className={`font-body text-sm truncate ${
@@ -134,9 +139,18 @@ export default function LocationSearchInput({
                         }`}
                       >
                         {item.legacyArea ? `${item.legacyArea} cũ · ` : ""}
-                        {item.city} ({item.fieldCount} sân)
+                        {item.city}
                       </div>
                     </div>
+                    <span
+                      className={`shrink-0 rounded-md px-2 py-0.5 font-body text-xs font-semibold ${
+                        isSelected
+                          ? "bg-white/20 text-white"
+                          : "bg-pale-green text-emerald"
+                      }`}
+                    >
+                      {item.fieldCount} sân
+                    </span>
                   </button>
                 );
               })}

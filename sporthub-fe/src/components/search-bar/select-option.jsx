@@ -48,11 +48,7 @@ export default function SelectOption({
 
       {/* Bảng xổ xuống canh sát mép phải */}
       {isOpen && (
-        <div
-          className={`absolute right-0 top-[calc(100%+8px)] z-50 rounded-xl border border-light-green bg-white p-1.5 shadow-2xl font-body ${
-            isTwoColumns ? "w-max min-w-[165px]" : "w-max min-w-[160px]"
-          }`}
-        >
+        <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 w-full min-w-[160px] rounded-xl border border-light-green bg-white p-1.5 shadow-2xl font-body">
           <div
             className={`max-h-60 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
               isTwoColumns ? "grid grid-cols-2 gap-1" : "flex flex-col gap-0.5"

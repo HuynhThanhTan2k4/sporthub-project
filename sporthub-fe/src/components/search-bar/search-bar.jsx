@@ -1,15 +1,12 @@
 import { useRef, useState } from "react";
-import { Search, Clock, LayoutGrid } from "lucide-react";
+import { Search, Clock } from "lucide-react";
 import { useClickOutside } from "../../hooks/use-click-outside";
 import { TODAY_DATE } from "../../utils/date-utils";
 import { useFieldWards } from "../../hooks/use-field-wards";
 import LocationSearchInput from "./location-search-input";
 import SelectOption from "./select-option";
 import CalendarPicker from "./calendar-picker";
-import {
-  FIELD_TYPE_OPTIONS as BASE_FIELD_TYPE_OPTIONS,
-  TIME_OPTIONS as BASE_TIME_OPTIONS,
-} from "../../constants/field-options";
+import { TIME_OPTIONS as BASE_TIME_OPTIONS } from "../../constants/field-options";
 
 // ===== 1. DANH SÁCH LỰA CHỌN CẤU HÌNH =====
 const TIME_OPTIONS = [
@@ -17,22 +14,15 @@ const TIME_OPTIONS = [
   ...BASE_TIME_OPTIONS,
 ];
 
-const FIELD_TYPE_OPTIONS = [
-  { value: "", label: "Tất cả loại sân" },
-  ...BASE_FIELD_TYPE_OPTIONS,
-];
-
 // ===== 2. COMPONENT THANH TÌM KIẾM CHÍNH =====
 export default function SearchBar({ quickSelection = null, initialValues = {}, onWardChange, onSearch }) {
   const containerRef = useRef(null);
   
-
   const [filters, setFilters] = useState({
     fieldName: initialValues.fieldName || "",
     ward: quickSelection?.ward || "",
     playDate: initialValues.playDate || TODAY_DATE,
     startTime: initialValues.startTime || "",
-    fieldType: "",
   });
 
   const [openPanel, setOpenPanel] = useState(null);
@@ -45,7 +35,6 @@ export default function SearchBar({ quickSelection = null, initialValues = {}, o
     filters.fieldName.trim() !== "" ||
     filters.ward !== "" ||
     filters.startTime !== "" ||
-    filters.fieldType !== "" ||
     filters.playDate !== TODAY_DATE;
 
   const showValidationError = isValidationVisible && !hasAnyFilter;
@@ -144,7 +133,7 @@ export default function SearchBar({ quickSelection = null, initialValues = {}, o
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
         {/* 2.1. Ô gộp: Tìm tên sân hoặc Phường / Khu vực */}
-        <div className="sm:col-span-2 lg:col-span-3">
+        <div className="sm:col-span-2 lg:col-span-4">
           <LocationSearchInput
             fieldName={filters.fieldName}
             ward={filters.ward}
@@ -161,7 +150,7 @@ export default function SearchBar({ quickSelection = null, initialValues = {}, o
         </div>
 
         {/* 2.2. Ngày chơi */}
-        <div className="lg:col-span-3">
+        <div className="lg:col-span-4">
           <CalendarPicker
             value={filters.playDate}
             isOpen={openPanel === "play-date"}
@@ -184,20 +173,7 @@ export default function SearchBar({ quickSelection = null, initialValues = {}, o
           />
         </div>
 
-        {/* 2.4. Loại sân */}
-        <div className="lg:col-span-2">
-          <SelectOption
-            label="Loại sân"
-            icon={LayoutGrid}
-            options={FIELD_TYPE_OPTIONS}
-            value={filters.fieldType}
-            isOpen={openPanel === "field-type"}
-            onToggle={() => handleTogglePanel("field-type")}
-            onChange={(value) => handleSelectFilter("fieldType", value)}
-          />
-        </div>
-
-        {/* 2.5. Nút Tìm sân */}
+        {/* 2.4. Nút Tìm sân */}
         <div className="sm:col-span-2 lg:col-span-2">
           <button
             type="submit"

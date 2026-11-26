@@ -23,7 +23,7 @@ export default function HeroSection() {
   return (
     <section
       id="trang-chu"
-      className="relative z-20 pt-32 pb-20 md:pt-40 md:pb-28 px-4 sm:px-6"
+      className="relative z-20 pt-32 pb-20 md:pt-40 md:pb-28"
     >
       {/* ===== 1. KHỐI NỀN CHUYỂN SẮC NHẸ (#18382D -> #295A50) ===== */}
       <div
@@ -34,7 +34,7 @@ export default function HeroSection() {
       </div>
 
       {/* ===== 2. NỘI DUNG CHÍNH CỦA HERO ===== */}
-      <div className="relative z-10 mx-auto max-w-7xl text-center">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 text-center">
         {/* 2.1. Nhãn giới thiệu */}
         <span className="inline-flex items-center gap-2 rounded-full border border-champagne/40 bg-dark-emerald/60 px-4 py-1.5 font-body text-xs font-semibold uppercase tracking-widest text-champagne">
           Nền tảng đặt sân bóng đá mini tại TP.HCM

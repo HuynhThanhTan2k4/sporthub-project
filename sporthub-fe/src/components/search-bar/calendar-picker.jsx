@@ -4,7 +4,27 @@ import {
   TODAY_DATE,
   formatWeekdayAndDate,
   buildMonthCalendar,
+  getDayOfWeek,
 } from "../../utils/date-utils";
+
+function getRelativeDateBadge(dateString) {
+  if (!dateString) return "";
+  if (dateString === TODAY_DATE) return "Hôm nay";
+
+  const [year, month, day] = dateString.split("-").map(Number);
+  const [todayYear, todayMonth, todayDay] = TODAY_DATE.split("-").map(Number);
+  const diffDays = Math.round(
+    (Date.UTC(year, month - 1, day) - Date.UTC(todayYear, todayMonth - 1, todayDay)) /
+      86400000
+  );
+
+  if (diffDays === 1) return "Ngày mai";
+
+  const dayOfWeek = getDayOfWeek(year, month, day);
+  if (dayOfWeek === 0 || dayOfWeek === 6) return "Cuối tuần";
+
+  return "";
+}
 
 // ===== COMPONENT CHỌN NGÀY CHƠI (BẢNG LỊCH) =====
 export default function CalendarPicker({ value, onChange, isOpen, onToggle }) {
@@ -16,6 +36,7 @@ export default function CalendarPicker({ value, onChange, isOpen, onToggle }) {
   const [viewMonth, setViewMonth] = useState(initialMonth);
 
   const calendarCells = buildMonthCalendar(viewYear, viewMonth);
+  const relativeDateBadge = getRelativeDateBadge(value);
 
   const handlePrevMonth = () => {
     if (viewMonth === 1) {
@@ -56,12 +77,19 @@ export default function CalendarPicker({ value, onChange, isOpen, onToggle }) {
         <span className="truncate">
           {value ? formatWeekdayAndDate(value) : "Chọn ngày"}
         </span>
-        <Calendar size={15} className="ml-1 shrink-0 text-emerald" />
+        <span className="ml-2 flex shrink-0 items-center gap-2">
+          {relativeDateBadge && (
+            <span className="rounded-md bg-pale-green px-2 py-0.5 font-body text-xs font-semibold text-emerald">
+              {relativeDateBadge}
+            </span>
+          )}
+          <Calendar size={15} className="shrink-0 text-emerald" />
+        </span>
       </button>
 
       {/* Bảng lịch xổ xuống canh sát mép phải */}
       {isOpen && (
-        <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-72 rounded-xl border border-light-green bg-white p-3.5 shadow-2xl font-body">
+        <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 w-full min-w-[260px] rounded-xl border border-light-green bg-white p-3.5 shadow-2xl font-body">
           {/* Header tháng/năm */}
           <div className="mb-3 flex items-center justify-between">
             <button
@@ -107,7 +135,7 @@ export default function CalendarPicker({ value, onChange, isOpen, onToggle }) {
                   type="button"
                   disabled={isPast}
                   onClick={() => !isPast && onChange(cell.dateString)}
-                  className={`flex aspect-square items-center justify-center rounded-lg text-xs font-medium transition-all ${
+                  className={`flex h-9 items-center justify-center rounded-lg text-xs font-medium transition-all ${
                     isPast
                       ? "cursor-not-allowed opacity-30 text-ink-muted"
                       : "cursor-pointer"

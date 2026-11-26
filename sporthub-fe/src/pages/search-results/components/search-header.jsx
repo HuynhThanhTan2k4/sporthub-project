@@ -8,9 +8,9 @@ export default function SearchHeader({ initialValues = {}, resetVersion = 0, onS
   return (
     <section
       aria-label="Thanh tìm kiếm sân bóng"
-      className="relative z-20 bg-linear-to-br from-forest to-emerald pt-24 pb-7 sm:pb-10 px-4 sm:px-6 shadow-[0_8px_24px_rgba(14,36,31,0.14)]"
+      className="relative z-20 bg-linear-to-br from-forest to-emerald pt-24 pb-7 sm:pb-10 shadow-[0_8px_24px_rgba(14,36,31,0.14)]"
     >
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mb-4 sm:mb-5 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <nav
