@@ -104,6 +104,8 @@ public class AuthService {
                 user.getId(),
                 user.getUsername(),
                 user.getFullName(),
+                user.getPhone(),
+                user.getEmail(),
                 user.getRole()
         );
 

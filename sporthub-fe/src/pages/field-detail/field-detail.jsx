@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useLocation, useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { TODAY_DATE, formatWeekdayAndDate } from "../../utils/date-utils";
 import {
@@ -10,11 +10,15 @@ import {
 import FieldDetailHeader from "./components/field-detail-header";
 import ScheduleDateBar from "./components/schedule-date-bar";
 import FieldScheduleTabs from "./components/field-schedule-tabs";
+import Button from "../../components/ui/button";
+
+const BOOKING_DRAFT_KEY = "sporthub_booking_draft";
 
 // ===== TRANG CHI TIẾT CỤM SÂN (/fields/:id) =====
 export default function FieldDetailPage() {
   const { id } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
   // Nhận dữ liệu sân thật truyền từ FieldCard; dùng dữ liệu dự phòng nếu F5 trực tiếp
@@ -41,17 +45,14 @@ export default function FieldDetailPage() {
 
   // Trạng thái chọn 1 ô 90 phút (Client State — chưa khóa Redis ở Bước 1)
   const [selectedBooking, setSelectedBooking] = useState(null);
-  const [previewNotice, setPreviewNotice] = useState("");
 
   // ===== 1. XỬ LÝ TƯƠNG TÁC =====
   const handleSelectDate = (nextDate) => {
     setSelectedDate(nextDate);
     setSelectedBooking(null);
-    setPreviewNotice("");
   };
 
   const handleSelectSlot = (subField, slot) => {
-    setPreviewNotice("");
     const price = slot.isPeakHour ? subField.peakPrice : subField.regularPrice;
 
     setSelectedBooking((current) => {
@@ -68,13 +69,13 @@ export default function FieldDetailPage() {
 
   const handleProceed = () => {
     if (!selectedBooking) return;
-    const { subField, slot, price } = selectedBooking;
-    const policy = slot.isPeakHour
-      ? "Giờ vàng (yêu cầu cọc QR ở Bước 4)"
-      : "Giờ thường (hỗ trợ trả sau 0đ hoặc QR)";
-    setPreviewNotice(
-      `Đã chọn ${subField.name} (${subField.type}) · ${formatWeekdayAndDate(selectedDate)} · ${slot.startTime}–${slot.endTime} · ${formatCurrencyVnd(price)} · ${policy}. (Bước 2–5 sẽ nối sau khi chốt giao diện Bước 1.)`
-    );
+    const bookingDraft = { field, selectedDate, selectedBooking };
+    try {
+      sessionStorage.setItem(BOOKING_DRAFT_KEY, JSON.stringify(bookingDraft));
+    } catch {
+      // Bỏ qua nếu trình duyệt chặn sessionStorage; vẫn truyền qua location.state
+    }
+    navigate("/booking", { state: bookingDraft });
   };
 
   const depositEstimate = selectedBooking
@@ -105,16 +106,6 @@ export default function FieldDetailPage() {
           onChangeType={setActiveType}
           onSelectSlot={handleSelectSlot}
         />
-
-        {/* Thông báo xem trước khi bấm Tiếp tục (tạm thay Bước 2–5 ở bản đầu) */}
-        {previewNotice && (
-          <div
-            role="status"
-            className="rounded-2xl border border-emerald bg-white p-4 font-body text-sm font-medium text-forest shadow-xs"
-          >
-            {previewNotice}
-          </div>
-        )}
       </section>
 
       {/* ===== 4. THANH TÓM TẮT ĐÁY (STICKY BOTTOM-0: TỰ DỪNG NGAY TRÊN FOOTER) ===== */}
@@ -144,7 +135,7 @@ export default function FieldDetailPage() {
               </div>
 
               <div className="mt-0.5 flex flex-wrap items-baseline gap-2.5">
-                <span className="font-heading text-xl sm:text-2xl font-bold leading-none text-forest">
+                <span className="font-heading text-2xl font-bold leading-none text-forest">
                   {formatCurrencyVnd(selectedBooking.price)}
                 </span>
                 <span className="inline-flex flex-wrap items-center gap-2 font-body text-xs font-semibold text-muted-emerald">
@@ -163,26 +154,16 @@ export default function FieldDetailPage() {
             </div>
 
             <div className="flex items-center gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedBooking(null);
-                  setPreviewNotice("");
-                }}
-                className="h-10 sm:h-9 rounded-lg border border-light-green bg-white px-3.5 font-body text-xs sm:text-sm font-semibold text-ink-muted transition-colors hover:border-emerald hover:text-forest cursor-pointer"
-              >
+              <Button variant="secondary" size="sm" onClick={() => setSelectedBooking(null)}>
                 Bỏ chọn
-              </button>
+              </Button>
 
-              <button
-                type="button"
-                onClick={handleProceed}
-                className="group inline-flex h-10 sm:h-9 flex-1 sm:flex-initial items-center justify-center gap-2 rounded-lg bg-emerald px-5 font-heading text-base font-bold uppercase tracking-wider text-white transition-colors hover:bg-forest cursor-pointer"
-              >
+              <Button size="sm" onClick={handleProceed} className="flex-1 sm:flex-initial">
                 <span>Tiếp tục</span>
                 <ArrowRight className="h-4 w-4 text-champagne transition-transform group-hover:translate-x-1" />
-              </button>
+              </Button>
             </div>
+
           </div>
         </div>
       )}

@@ -4,6 +4,7 @@ import MainLayout from "./layouts/main-layout";
 import HomePage from "./pages/home/home";
 import SearchResultsPage from "./pages/search-results/search-results";
 import FieldDetailPage from "./pages/field-detail/field-detail";
+import BookingPage from "./pages/booking/booking";
 import { AuthProvider } from "./contexts/auth-context";
 
 function ScrollToLocation() {
@@ -33,6 +34,7 @@ function App() {
           <Route path="/home" element={<HomePage />} />
           <Route path="/fields" element={<SearchResultsPage />} />
           <Route path="/fields/:id" element={<FieldDetailPage />} />
+          <Route path="/booking" element={<BookingPage />} />
           <Route path="*" element={<Navigate to="/home" replace />} />
         </Routes>
       </MainLayout>

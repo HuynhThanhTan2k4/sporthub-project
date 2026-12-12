@@ -1,0 +1,223 @@
+import { useState } from "react";
+import {
+  Check,
+  CheckCircle2,
+  Copy,
+  Home,
+  Map,
+  MapPin,
+  Phone,
+  Search,
+} from "lucide-react";
+import { formatWeekdayAndDate } from "../../../utils/date-utils";
+import { formatCurrencyVnd } from "../../../data/mock-field-detail";
+import Button from "../../../components/ui/button";
+
+// ===== 1. NHÃN HIỂN THỊ TRẠNG THÁI THANH TOÁN =====
+const PAYMENT_STATUS_META = {
+  PAID: {
+    label: "Đã thanh toán toàn bộ",
+    badgeClass: "border-emerald/25 bg-pale-green text-emerald",
+  },
+  PARTIALLY_PAID: {
+    label: "Đã cọc 30%",
+    badgeClass: "border-champagne bg-[#FEF9EC] text-[#9A7414]",
+  },
+  UNPAID: {
+    label: "Thanh toán tại sân",
+    badgeClass: "border-slate-200 bg-slate-100 text-slate-600",
+  },
+};
+
+function DetailRow({ label, value, valueClassName = "text-forest" }) {
+  return (
+    <div className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+      <span className="shrink-0 font-body text-sm font-normal text-ink-muted">
+        {label}
+      </span>
+      <span
+        className={`font-body text-sm font-semibold sm:text-right ${valueClassName}`}
+      >
+        {value}
+      </span>
+    </div>
+  );
+}
+
+// ===== 2. BƯỚC 5: ĐẶT SÂN THÀNH CÔNG =====
+export default function StepBookingSuccess({
+  field,
+  selectedDate,
+  selectedBooking,
+  contactInfo,
+  bookingOrder,
+}) {
+  const [isCopiedCode, setIsCopiedCode] = useState(false);
+
+  const { subField, slot } = selectedBooking;
+  const paidAmount = bookingOrder.paidAmount || 0;
+  const remainingAmount = Math.max(0, bookingOrder.totalAmount - paidAmount);
+  const paymentMeta =
+    PAYMENT_STATUS_META[bookingOrder.paymentStatus] || PAYMENT_STATUS_META.UNPAID;
+
+  const handleCopyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(bookingOrder.bookingCode);
+    } catch {
+      // Bỏ qua nếu trình duyệt chặn quyền clipboard
+    }
+    setIsCopiedCode(true);
+    setTimeout(() => setIsCopiedCode(false), 1500);
+  };
+
+  return (
+    <div className="mx-auto max-w-2xl overflow-hidden rounded-2xl border border-light-green bg-white shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
+      {/* 2.1. Đầu thẻ: Thông báo thành công + Mã đơn + Trạng thái đơn */}
+      <div className="border-b border-light-green/70 bg-page/70 px-5 py-6 text-center sm:px-6">
+        <span className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-emerald/25 bg-pale-green text-emerald">
+          <CheckCircle2 size={30} />
+        </span>
+
+        <h1 className="mt-3 font-heading text-2xl sm:text-3xl font-bold uppercase tracking-wide text-forest">
+          Đặt sân thành công
+        </h1>
+        <p className="mt-1 font-body text-sm text-ink-muted">
+          Cảm ơn bạn đã đặt sân tại SPORTHUB. Vui lòng lưu lại mã đơn để đối chiếu khi nhận sân.
+        </p>
+
+        {/* Cụm badge Mã đơn + Trạng thái đơn + Trạng thái thanh toán */}
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={handleCopyCode}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-light-green bg-white px-3 py-1.5 font-body text-xs font-bold text-forest transition-colors hover:border-emerald cursor-pointer"
+          >
+            <span>Mã đơn: {bookingOrder.bookingCode}</span>
+            {isCopiedCode ? (
+              <Check size={13} className="text-emerald" />
+            ) : (
+              <Copy size={13} className="text-ink-muted" />
+            )}
+          </button>
+
+          <span className="inline-flex items-center rounded-lg border border-emerald/25 bg-pale-green px-3 py-1.5 font-body text-xs font-semibold text-emerald">
+            Đã xác nhận
+          </span>
+
+          <span
+            className={`inline-flex items-center rounded-lg border px-3 py-1.5 font-body text-xs font-semibold ${paymentMeta.badgeClass}`}
+          >
+            {paymentMeta.label}
+          </span>
+        </div>
+      </div>
+
+      {/* 2.2. Thân thẻ 1 cột gọn: Ảnh sân -> Chi tiết lịch & người đặt -> Tổng kết tiền */}
+      <div className="space-y-4 p-5 sm:p-6">
+        {/* Khối ảnh và thông tin cơ sở sân */}
+        <div className="flex items-start gap-4 rounded-xl border border-light-green/80 bg-page/60 p-3.5">
+          <img
+            src={field.coverImage}
+            alt={field.name}
+            className="size-20 shrink-0 rounded-xl border border-light-green/70 object-cover"
+          />
+          <div className="min-w-0 flex-1">
+            <h2 className="font-heading text-lg font-bold uppercase leading-tight text-forest">
+              {field.name}
+            </h2>
+            <p className="mt-1 flex items-start gap-1.5 font-body text-xs text-ink-muted">
+              <MapPin size={13} className="mt-0.5 shrink-0 text-emerald" />
+              <span>{field.address}</span>
+            </p>
+            {field.phone && (
+              <p className="mt-1 flex items-center gap-1.5 font-body text-xs font-semibold text-forest">
+                <Phone size={12} className="shrink-0 text-emerald" />
+                <span>{field.phone}</span>
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Chi tiết lịch đá & người đặt */}
+        <div className="divide-y divide-light-green/60 rounded-xl border border-light-green/80 bg-white px-4 py-1">
+          <DetailRow label="Sân con" value={`${subField.name} (${subField.type})`} />
+          <DetailRow label="Ngày thi đấu" value={formatWeekdayAndDate(selectedDate)} />
+          <DetailRow
+            label="Khung giờ"
+            value={`${slot.startTime} – ${slot.endTime} (90 phút)`}
+          />
+          <DetailRow
+            label="Người đặt"
+            value={
+              <span className="inline-flex items-center gap-2">
+                <span>{contactInfo.fullName}</span>
+                <span
+                  aria-hidden="true"
+                  className="size-1.5 shrink-0 rounded-full bg-emerald/75"
+                />
+                <span>{contactInfo.phone}</span>
+              </span>
+            }
+          />
+          {contactInfo.email && <DetailRow label="Email" value={contactInfo.email} />}
+          {contactInfo.note && <DetailRow label="Ghi chú" value={contactInfo.note} />}
+        </div>
+
+        {/* Tóm tắt thanh toán */}
+        <div className="divide-y divide-light-green/60 rounded-xl border border-light-green/80 bg-page/60 px-4 py-1">
+          <DetailRow
+            label="Tổng tiền sân"
+            value={formatCurrencyVnd(bookingOrder.totalAmount)}
+          />
+          <DetailRow
+            label="Đã thanh toán"
+            value={formatCurrencyVnd(paidAmount)}
+            valueClassName="text-emerald"
+          />
+          <div className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+            <span className="shrink-0 font-body text-sm font-bold text-forest">
+              Còn lại thanh toán tại sân
+            </span>
+            <span
+              className={`font-heading text-2xl font-bold leading-none sm:text-right ${
+                remainingAmount > 0 ? "text-forest" : "text-emerald"
+              }`}
+            >
+              {formatCurrencyVnd(remainingAmount)}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* 2.3. Thanh nút điều hướng cuối trang */}
+      <div className="flex flex-col gap-2.5 border-t border-light-green/70 bg-page/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        {field.googleMapsUrl ? (
+          <Button
+            variant="secondary"
+            href={field.googleMapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-forest"
+          >
+            <Map size={15} className="text-emerald" />
+            <span>Mở Google Maps</span>
+          </Button>
+        ) : (
+          <span />
+        )}
+
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <Button variant="secondary" to="/fields">
+            <Search size={15} />
+            <span>Đặt thêm sân</span>
+          </Button>
+
+          <Button to="/home">
+            <Home size={15} className="text-champagne" />
+            <span>Về trang chủ</span>
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
