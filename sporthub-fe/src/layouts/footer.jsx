@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import Button from "../components/ui/button";
 import footerLogo from "../assets/footer.svg";
 
 // ===== 1. DỮ LIỆU CÁC CỘT LIÊN KẾT =====
@@ -100,12 +101,14 @@ export default function Footer() {
                 placeholder="Nhập email của bạn"
                 className="flex-1 min-w-0 bg-transparent px-3 py-1.5 font-body text-sm text-white placeholder:text-light-green/60 outline-none"
               />
-              <button
+              <Button
+                variant="gold"
+                size="xs"
                 type="submit"
-                className="px-4 py-1.5 rounded-xl font-body font-bold text-[13px] tracking-wide text-forest cursor-pointer border border-champagne bg-champagne hover:bg-gold hover:border-gold transition-all duration-300 ease-out"
+                className="px-4"
               >
                 Đăng ký
-              </button>
+              </Button>
             </form>
           </div>
         </div>

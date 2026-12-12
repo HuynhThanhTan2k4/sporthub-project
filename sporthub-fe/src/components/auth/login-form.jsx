@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
 import FormInput from "../ui/form-input";
+import Button from "../ui/button";
 import { useAuth } from "../../hooks/use-auth";
 
 export default function LoginForm({
@@ -74,10 +75,11 @@ export default function LoginForm({
       </div>
 
       {/* 3. Nút Đăng nhập */}
-      <button
+      <Button
         type="submit"
+        size="lg"
         disabled={isSubmitting}
-        className="group mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald px-5 font-heading text-base font-bold uppercase tracking-wider text-white shadow-xs transition-colors duration-150 hover:bg-forest disabled:opacity-75 disabled:cursor-not-allowed disabled:pointer-events-none"
+        className="mt-2 h-12 w-full shadow-xs"
       >
         {isSubmitting ? (
           <Loader2 size={22} className="animate-spin text-white" />
@@ -90,7 +92,7 @@ export default function LoginForm({
             />
           </>
         )}
-      </button>
+      </Button>
 
       {/* 4. Hộp thông báo kết quả */}
       {feedback.content && (

@@ -7,6 +7,7 @@ import {
   Star,
 } from "lucide-react";
 import Breadcrumb from "../../../components/ui/breadcrumb";
+import Button from "../../../components/ui/button";
 
 // ===== KHỐI 1: HEADER GỘP TỔNG QUAN CỤM SÂN (KHÓA CỨNG CHIỀU CAO DESKTOP) =====
 export default function FieldDetailHeader({ field, subFieldGroups = [] }) {
@@ -64,7 +65,7 @@ export default function FieldDetailHeader({ field, subFieldGroups = [] }) {
           {/* Cột phải */}
           <div className="lg:col-span-7 lg:h-[344px] flex min-w-0 flex-col justify-between gap-4 lg:gap-0">
             {/* 1: Tên sân */}
-            <h1 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold uppercase tracking-normal text-white leading-[1.15]">
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold uppercase tracking-normal text-white leading-[1.15]">
               {field.name}
             </h1>
 
@@ -128,23 +129,21 @@ export default function FieldDetailHeader({ field, subFieldGroups = [] }) {
 
             {/* 3: Hàng nút liên hệ & bản đồ */}
             <div className="flex flex-wrap items-center gap-3">
-              <a
-                href={`tel:${field.phone}`}
-                className="inline-flex h-11 items-center gap-2 rounded-xl border border-champagne bg-champagne px-5 font-body text-sm font-bold text-forest transition-colors hover:bg-gold hover:border-gold"
-              >
+              <Button variant="gold" size="lg" href={`tel:${field.phone}`}>
                 <Phone className="h-4 w-4" />
                 <span>Gọi {field.phone}</span>
-              </a>
+              </Button>
 
-              <a
+              <Button
+                variant="darkOutline"
+                size="lg"
                 href={field.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 font-body text-sm font-semibold text-white transition-colors hover:bg-white/20"
               >
                 <Map className="h-4 w-4 text-champagne" />
                 <span>Mở Google Maps</span>
-              </a>
+              </Button>
             </div>
           </div>
         </div>

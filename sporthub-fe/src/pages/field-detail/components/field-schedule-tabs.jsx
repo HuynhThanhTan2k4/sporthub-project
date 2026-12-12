@@ -38,7 +38,7 @@ function SlotCell({ status, price, isPeakHour, isSelected, onSelect }) {
   // HOLDING (đang chờ thanh toán) hiển thị giống BOOKED
   if (status === "BOOKED" || status === "HOLDING") {
     return (
-      <div className="flex h-13 items-center justify-center gap-1 rounded-xl bg-slate-100 font-body text-[11px] font-semibold text-slate-400">
+      <div className="flex h-13 items-center justify-center gap-1 rounded-xl bg-slate-100 font-body text-xs font-semibold text-slate-400">
         <Lock size={11} />
         Đã đặt
       </div>
@@ -61,7 +61,7 @@ function SlotCell({ status, price, isPeakHour, isSelected, onSelect }) {
       {/* Chỉ giờ vàng có dòng phụ; giờ thường đã có chú thích "trả sau 0đ" */}
       {isPeakHour && (
         <span
-          className={`mt-1 inline-flex items-center gap-0.5 font-body text-[10px] font-semibold ${
+          className={`mt-1 inline-flex items-center gap-0.5 font-body text-xs font-semibold leading-none ${
             isSelected ? "text-champagne" : "text-[#9A7414]"
           }`}
         >

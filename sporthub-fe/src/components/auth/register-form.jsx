@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Users, Building2, ArrowRight, Loader2 } from "lucide-react";
 import FormInput from "../ui/form-input";
+import Button from "../ui/button";
 import { registerUser } from "../../services/auth-api";
 
 const ROLE_OPTIONS = [
@@ -195,10 +196,11 @@ export default function RegisterForm({ onSwitchToLogin }) {
       />
 
       {/* 7. Nút Tạo tài khoản */}
-      <button
+      <Button
         type="submit"
+        size="lg"
         disabled={isSubmitting}
-        className="group mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald px-5 font-heading text-base font-bold uppercase tracking-wider text-white shadow-xs transition-colors duration-150 hover:bg-forest disabled:opacity-75 disabled:cursor-not-allowed disabled:pointer-events-none"
+        className="mt-2 h-12 w-full shadow-xs"
       >
         {isSubmitting ? (
           <Loader2 size={22} className="animate-spin text-white" />
@@ -211,7 +213,7 @@ export default function RegisterForm({ onSwitchToLogin }) {
             />
           </>
         )}
-      </button>
+      </Button>
 
       {/* 8. Thông báo kết quả từ Backend */}
       {feedback.content && (

@@ -70,7 +70,7 @@ export default function ScheduleDateBar({ selectedDate, onSelectDate }) {
                   }`}
                 >
                   <span
-                    className={`font-body text-[11px] font-semibold leading-tight ${
+                    className={`font-body text-xs font-semibold leading-tight ${
                       isActive ? "text-light-green" : "text-ink-muted"
                     }`}
                   >
@@ -104,7 +104,7 @@ export default function ScheduleDateBar({ selectedDate, onSelectDate }) {
                 size={14}
                 className={isCustomDateSelected ? "text-champagne" : "text-emerald"}
               />
-              <span className="font-body text-[11px] font-bold leading-tight">
+              <span className="font-body text-xs font-bold leading-tight">
                 {isCustomDateSelected
                   ? `${selectedDate.slice(8, 10)}/${selectedDate.slice(5, 7)}`
                   : "Lịch"}

@@ -7,6 +7,7 @@ import LocationSearchInput from "./location-search-input";
 import SelectOption from "./select-option";
 import DateInput from "./date-input";
 import { TIME_OPTIONS as BASE_TIME_OPTIONS } from "../../constants/field-options";
+import Button from "../ui/button";
 
 // ===== 1. DANH SÁCH LỰA CHỌN CẤU HÌNH =====
 const TIME_OPTIONS = [
@@ -175,13 +176,10 @@ export default function SearchBar({ quickSelection = null, initialValues = {}, o
 
         {/* 2.4. Nút Tìm sân */}
         <div className="sm:col-span-2 lg:col-span-2">
-          <button
-            type="submit"
-            className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-emerald px-4 font-body text-sm font-bold text-white hover:bg-forest transition-colors duration-200 cursor-pointer shadow-sm"
-          >
+          <Button type="submit" size="lg" className="w-full px-4 shadow-sm">
             <Search size={16} className="shrink-0" />
             <span className="whitespace-nowrap">Tìm sân</span>
-          </button>
+          </Button>
         </div>
       </div>
     </form>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Phone, Mail, Users, Building2, Send, CheckCircle2 } from "lucide-react";
+import Button from "../../../components/ui/button";
 
 // ===== 1. CẤU HÌNH THEO VAI TRÒ NGƯỜI GỬI =====
 const CONTACT_ROLE_CONFIG = {
@@ -91,7 +92,7 @@ export default function ContactSection() {
                   <Phone size={18} />
                 </div>
                 <div>
-                  <p className="font-body text-[11px] uppercase tracking-wider text-soft-green">
+                  <p className="font-body text-xs uppercase tracking-wider text-soft-green">
                     Hotline hỗ trợ
                   </p>
                   <p className="font-body text-sm font-bold text-white">
@@ -105,7 +106,7 @@ export default function ContactSection() {
                   <Mail size={18} />
                 </div>
                 <div>
-                  <p className="font-body text-[11px] uppercase tracking-wider text-soft-green">
+                  <p className="font-body text-xs uppercase tracking-wider text-soft-green">
                     Email liên hệ
                   </p>
                   <p className="font-body text-sm font-bold text-white">
@@ -205,16 +206,13 @@ export default function ContactSection() {
                 />
               </div>
 
-              <button
-                type="submit"
-                className="group flex w-full items-center justify-center gap-2 rounded-xl bg-emerald px-5 py-3 font-heading text-sm sm:text-base font-bold uppercase tracking-wider text-white shadow-xs transition-colors duration-150 hover:bg-forest cursor-pointer"
-              >
+              <Button type="submit" size="lg" className="h-12 w-full shadow-xs">
                 <Send
                   size={16}
                   className="text-champagne transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 />
                 <span>{roleInfo.submitLabel}</span>
-              </button>
+              </Button>
             </form>
           </div>
         </div>

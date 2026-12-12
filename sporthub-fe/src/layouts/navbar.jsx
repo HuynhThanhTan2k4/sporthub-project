@@ -4,6 +4,7 @@ import AuthModal from "../components/auth/auth-modal";
 import UserMenu from "../components/navigation/user-menu";
 import { useState } from "react";
 import { useAuth } from "../hooks/use-auth";
+import Button from "../components/ui/button";
 
 const NAV_LINKS = [
   { to: "/home#trang-chu", label: "Trang chủ" },
@@ -51,10 +52,11 @@ export default function Navbar() {
           {user ? (
             <UserMenu user={user} onLogout={logout} />
           ) : (
-            <button
-              type="button"
+            <Button
+              variant="gold"
+              size="xs"
               onClick={openAuthModal}
-              className="group flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-xl font-body font-bold text-[13px] tracking-wide text-forest cursor-pointer border border-champagne bg-champagne hover:bg-gold hover:border-gold transition-all duration-300 ease-out"
+              className="gap-1.5 rounded-xl sm:px-4"
             >
               <span>Đăng nhập</span>
               <span className="relative w-3.5 h-3.5 overflow-hidden flex items-center justify-center">
@@ -67,7 +69,7 @@ export default function Navbar() {
                   className="w-3.5 h-3.5 stroke-[2.5] absolute inset-0 -translate-x-[150%] transition-transform duration-300 ease-in-out group-hover:translate-x-0"
                 />
               </span>
-            </button>
+            </Button>
           )}
 
           {/* Nút mở/đóng menu trên Mobile */}

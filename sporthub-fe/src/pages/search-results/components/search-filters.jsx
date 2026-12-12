@@ -189,7 +189,7 @@ export default function SearchFilters({
               Bộ lọc tìm kiếm
             </span>
             {activeFilterCount > 0 && (
-              <span className="rounded-full bg-emerald px-2 py-0.5 font-body text-[11px] font-bold text-white">
+              <span className="rounded-full bg-emerald px-2 py-0.5 font-body text-xs font-bold text-white">
                 {activeFilterCount} đang chọn
               </span>
             )}
