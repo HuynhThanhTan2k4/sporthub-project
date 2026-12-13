@@ -75,3 +75,40 @@ export async function getFieldWards() {
 
   return rawWards;
 }
+
+// ===== 5. LẤY CHI TIẾT CỤM SÂN & GIỜ HOẠT ĐỘNG (GET /api/fields/{id}) =====
+export async function getFieldDetail(fieldId) {
+  const rawField = await apiClient.get(`/fields/${fieldId}`, {
+    skipAuth: true,
+  });
+
+  if (!rawField || typeof rawField !== "object") {
+    throw new Error("Dữ liệu chi tiết sân bóng không đúng định dạng.");
+  }
+
+  return {
+    ...normalizeField(rawField),
+    openTime: rawField.openTime || null,
+    closeTime: rawField.closeTime || null,
+  };
+}
+
+// ===== 6. LẤY LỊCH SÂN TRỐNG THEO NGÀY (GET /api/fields/{id}/schedule?date=YYYY-MM-DD) =====
+export async function getFieldSchedule(fieldId, date) {
+  const params = new URLSearchParams();
+  if (date) {
+    params.set("date", date);
+  }
+
+  const query = params.toString();
+  const data = await apiClient.get(
+    query ? `/fields/${fieldId}/schedule?${query}` : `/fields/${fieldId}/schedule`,
+    { skipAuth: true }
+  );
+
+  if (!data || !Array.isArray(data.groups)) {
+    throw new Error("Dữ liệu lịch sân bóng không đúng định dạng.");
+  }
+
+  return data;
+}

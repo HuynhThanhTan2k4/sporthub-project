@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, Copy, QrCode } from "lucide-react";
-import { formatCurrencyVnd } from "../../../data/mock-field-detail";
+import { formatCurrencyVnd } from "../../../utils/format-utils";
 
 // ===== 1. THÔNG TIN TÀI KHOẢN NHẬN CHUYỂN KHOẢN (MINH HỌA) =====
 const MOCK_BANK_INFO = {

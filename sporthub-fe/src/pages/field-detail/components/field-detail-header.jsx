@@ -13,6 +13,11 @@ import Button from "../../../components/ui/button";
 export default function FieldDetailHeader({ field, subFieldGroups = [] }) {
   if (!field) return null;
 
+  const hasOperatingHours = Boolean(field.openTime && field.closeTime);
+  const operatingHoursLabel = hasOperatingHours
+    ? `${field.openTime} – ${field.closeTime}`
+    : "Đang cập nhật";
+
   return (
     <section
       aria-label="Thông tin tổng quan cụm sân"
@@ -49,7 +54,7 @@ export default function FieldDetailHeader({ field, subFieldGroups = [] }) {
 
               <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-lg bg-dark-emerald/85 px-2.5 py-1 font-body text-xs font-semibold text-white backdrop-blur-sm">
                 <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                <span>Mở cửa 05:30 – 23:00</span>
+                <span>{hasOperatingHours ? `Mở cửa ${operatingHoursLabel}` : "Giờ mở cửa đang cập nhật"}</span>
               </div>
 
               <div className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-lg bg-dark-emerald/85 px-2.5 py-1 font-body text-xs font-semibold text-white backdrop-blur-sm">
@@ -101,7 +106,7 @@ export default function FieldDetailHeader({ field, subFieldGroups = [] }) {
                     Giờ hoạt động
                   </p>
                   <p className="truncate font-body text-sm font-semibold text-white">
-                    05:30 – 23:00 hàng ngày
+                    {hasOperatingHours ? `${operatingHoursLabel} hàng ngày` : "Đang cập nhật"}
                   </p>
                 </div>
               </div>
@@ -115,14 +120,23 @@ export default function FieldDetailHeader({ field, subFieldGroups = [] }) {
                   <span className="shrink-0 font-body text-xs text-light-green/80 mr-0.5">
                     Loại sân:
                   </span>
-                  {subFieldGroups.map((group) => (
-                    <span
-                      key={group.type}
-                      className="shrink-0 rounded-lg border border-champagne/40 bg-dark-emerald/60 px-2.5 py-1 font-body text-xs font-bold text-champagne"
-                    >
-                      {group.type} ({group.subFields.length} sân)
-                    </span>
-                  ))}
+                    {subFieldGroups.length > 0
+                    ? subFieldGroups.map((group) => (
+                        <span
+                          key={group.type}
+                          className="shrink-0 rounded-lg border border-champagne/40 bg-dark-emerald/60 px-2.5 py-1 font-body text-xs font-bold text-champagne"
+                        >
+                          {group.type} ({group.subFields.length} sân)
+                        </span>
+                      ))
+                    : (field.fieldTypes || []).map((type) => (
+                        <span
+                          key={type}
+                          className="shrink-0 rounded-lg border border-champagne/40 bg-dark-emerald/60 px-2.5 py-1 font-body text-xs font-bold text-champagne"
+                        >
+                          {type}
+                        </span>
+                      ))}
                 </div>
               </div>
             </div>

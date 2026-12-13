@@ -2,6 +2,8 @@ package com.sporthub.field.repository;
 
 import com.sporthub.common.util.TextNormalizer;
 import com.sporthub.field.entity.Field;
+import com.sporthub.field.entity.SubField;
+import jakarta.persistence.criteria.Subquery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Expression;
@@ -67,6 +69,7 @@ public final class FieldSpecification {
         return specs.isEmpty() ? Specification.unrestricted() : Specification.allOf(specs);
     }
 
+    // Lọc cụm sân có ít nhất 1 sân con ACTIVE thuộc loại sân được chọn (EXISTS tránh trùng dòng)
     private static void addTypeSpec(List<Specification<Field>> specs, List<String> types) {
         List<String> normalizedTypes = normalizeList(types);
         if (normalizedTypes.isEmpty()) {
@@ -74,14 +77,14 @@ public final class FieldSpecification {
         }
 
         specs.add((root, query, cb) -> {
-            Expression<String> wrappedTypes = cb.concat(
-                    cb.concat(", ", unaccentLower(cb, root.get("fieldTypes"))),
-                    ","
+            Subquery<Long> subQuery = query.subquery(Long.class);
+            Root<SubField> subRoot = subQuery.from(SubField.class);
+            subQuery.select(subRoot.get("id")).where(
+                    cb.equal(subRoot.get("fieldId"), root.get("id")),
+                    cb.equal(subRoot.get("status"), "ACTIVE"),
+                    unaccentLower(cb, subRoot.get("fieldType")).in(normalizedTypes)
             );
-            Predicate[] typePredicates = normalizedTypes.stream()
-                    .map(type -> cb.like(wrappedTypes, "%, " + type + ",%"))
-                    .toArray(Predicate[]::new);
-            return cb.or(typePredicates);
+            return cb.exists(subQuery);
         });
     }
 

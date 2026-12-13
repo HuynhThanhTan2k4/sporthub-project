@@ -1,5 +1,6 @@
 package com.sporthub.common.exception;
 
+import java.util.NoSuchElementException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -8,6 +9,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.Map;
 
@@ -55,6 +57,22 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .badRequest()
                 .body(Map.of("message", "Dữ liệu JSON gửi lên không hợp lệ."));
+    }
+
+    // ===== 4B. BẮT LỖI KHÔNG TÌM THẤY TÀI NGUYÊN (404) =====
+    @ExceptionHandler(NoSuchElementException.class)
+    public ResponseEntity<Map<String, String>> handleNotFound(NoSuchElementException e) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of("message", e.getMessage()));
+    }
+
+    // ===== 4C. BẮT LỖI SAI KIỂU THAM SỐ URL (VÍ DỤ: /fields/abc HOẶC date SAI FORMAT) =====
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, String>> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
+        return ResponseEntity
+                .badRequest()
+                .body(Map.of("message", "Tham số yêu cầu không đúng định dạng."));
     }
 
     // ===== 5. BẮT LỖI HỆ THỐNG CHƯA XỬ LÝ (500) =====

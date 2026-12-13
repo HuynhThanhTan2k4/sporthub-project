@@ -10,7 +10,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { formatWeekdayAndDate } from "../../../utils/date-utils";
-import { formatCurrencyVnd } from "../../../data/mock-field-detail";
+import { formatCurrencyVnd } from "../../../utils/format-utils";
 import QrPaymentBox from "./qr-payment-box";
 import Button from "../../../components/ui/button";
 

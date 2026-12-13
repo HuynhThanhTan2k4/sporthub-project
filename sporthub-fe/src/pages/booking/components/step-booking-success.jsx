@@ -10,7 +10,7 @@ import {
   Search,
 } from "lucide-react";
 import { formatWeekdayAndDate } from "../../../utils/date-utils";
-import { formatCurrencyVnd } from "../../../data/mock-field-detail";
+import { formatCurrencyVnd } from "../../../utils/format-utils";
 import Button from "../../../components/ui/button";
 
 // ===== 1. NHÃN HIỂN THỊ TRẠNG THÁI THANH TOÁN =====

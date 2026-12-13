@@ -29,9 +29,6 @@ public class Field {
     @Column(name = "legacy_area", length = 100)
     private String legacyArea;
 
-    @Column(name = "field_types", nullable = false, length = 100)
-    private String fieldTypes;
-
     @Column(name = "phone", nullable = false, length = 20)
     private String phone;
 
@@ -102,14 +99,6 @@ public class Field {
 
     public void setLegacyArea(String legacyArea) {
         this.legacyArea = legacyArea;
-    }
-
-    public String getFieldTypes() {
-        return fieldTypes;
-    }
-
-    public void setFieldTypes(String fieldTypes) {
-        this.fieldTypes = fieldTypes;
     }
 
     public String getPhone() {

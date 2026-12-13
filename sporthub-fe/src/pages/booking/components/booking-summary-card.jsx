@@ -1,6 +1,6 @@
 import { Calendar, Clock, Layers, MapPin, RotateCcw, Zap } from "lucide-react";
 import { formatWeekdayAndDate } from "../../../utils/date-utils";
-import { formatCurrencyVnd } from "../../../data/mock-field-detail";
+import { formatCurrencyVnd } from "../../../utils/format-utils";
 
 // ===== THẺ TÓM TẮT ĐƠN ĐẶT SÂN (CỘT PHẢI CỐ ĐỊNH Ở BƯỚC 2–4) =====
 export default function BookingSummaryCard({

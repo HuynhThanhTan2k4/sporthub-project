@@ -1,12 +1,9 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
 import { TODAY_DATE, formatWeekdayAndDate } from "../../utils/date-utils";
-import {
-  FALLBACK_FIELD,
-  buildSubFieldGroups,
-  formatCurrencyVnd,
-} from "../../data/mock-field-detail";
+import { formatCurrencyVnd } from "../../utils/format-utils";
+import { useFieldDetail } from "../../hooks/use-field-detail";
 import FieldDetailHeader from "./components/field-detail-header";
 import ScheduleDateBar from "./components/schedule-date-bar";
 import FieldScheduleTabs from "./components/field-schedule-tabs";
@@ -21,94 +18,130 @@ export default function FieldDetailPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  // Nhận dữ liệu sân thật truyền từ FieldCard; dùng dữ liệu dự phòng nếu F5 trực tiếp
-  const field = location.state?.field || { ...FALLBACK_FIELD, id: Number(id) || 1 };
-  const subFieldGroups = useMemo(
-    () => buildSubFieldGroups(field.fieldTypes),
-    [field.fieldTypes]
-  );
-
+  // Lấy ngày từ ?date=... trên URL (nếu hợp lệ >= hôm nay), mặc định là hôm nay
   const initialDateParam = searchParams.get("date");
   const initialDate =
     initialDateParam && initialDateParam >= TODAY_DATE ? initialDateParam : TODAY_DATE;
 
   const [selectedDate, setSelectedDate] = useState(initialDate);
+  const [activeType, setActiveType] = useState("");          // Tab loại sân đang mở (Sân 5 / 7 / 11)
+  const [selectedBooking, setSelectedBooking] = useState(null); // Ô 90 phút đang được chọn
 
-  // Mở mặc định tab loại sân đầu tiên (ví dụ Sân 5)
-  const [activeType, setActiveType] = useState(
-    () => subFieldGroups[0]?.type || ""
-  );
+  // Dữ liệu truyền sẵn từ FieldCard (chỉ dùng khi khớp đúng id trên URL)
+  const preloadedField =
+    location.state?.field && String(location.state.field.id) === String(id)
+      ? location.state.field
+      : null;
 
-  const resolvedActiveType = subFieldGroups.some((g) => g.type === activeType)
+  // ===== 1. LẤY DỮ LIỆU CỤM SÂN & LỊCH TRỐNG QUA CUSTOM HOOK =====
+  const {
+    field,
+    isLoadingField,
+    fieldError,
+    scheduleGroups,
+    isLoadingSchedule,
+    scheduleError,
+    reloadSchedule,
+  } = useFieldDetail(id, selectedDate, preloadedField);
+
+  // Nếu tab đang chọn không tồn tại trong lịch của sân này -> tự chọn tab đầu tiên
+  const resolvedActiveType = scheduleGroups.some((g) => g.type === activeType)
     ? activeType
-    : subFieldGroups[0]?.type || "";
+    : scheduleGroups[0]?.type || "";
 
-  // Trạng thái chọn 1 ô 90 phút (Client State — chưa khóa Redis ở Bước 1)
-  const [selectedBooking, setSelectedBooking] = useState(null);
-
-  // ===== 1. XỬ LÝ TƯƠNG TÁC =====
+  // ===== 2. XỬ LÝ TƯƠNG TÁC NGƯỜI DÙNG =====
   const handleSelectDate = (nextDate) => {
     setSelectedDate(nextDate);
-    setSelectedBooking(null);
+    setSelectedBooking(null); // Đổi ngày thì xóa ô đang chọn ở ngày cũ
   };
 
   const handleSelectSlot = (subField, slot) => {
-    const price = slot.isPeakHour ? subField.peakPrice : subField.regularPrice;
+    const cleanSubField = { id: subField.id, name: subField.name, type: subField.type };
 
     setSelectedBooking((current) => {
-      if (
-        current &&
-        current.subField.id === subField.id &&
-        current.slot.id === slot.id
-      ) {
+      // Bấm lại đúng ô đang chọn -> bỏ chọn
+      if (current && current.subField.id === cleanSubField.id && current.slot.id === slot.id) {
         return null;
       }
-      return { subField, slot, price };
+      return { subField: cleanSubField, slot, price: slot.price };
     });
   };
 
   const handleProceed = () => {
-    if (!selectedBooking) return;
+    if (!selectedBooking || !field) return;
     const bookingDraft = { field, selectedDate, selectedBooking };
     try {
-      sessionStorage.setItem(BOOKING_DRAFT_KEY, JSON.stringify(bookingDraft));
+      sessionStorage.setItem(BOOKING_DRAFT_KEY, JSON.stringify(bookingDraft)); // Giữ dữ liệu khi F5 ở /booking
     } catch {
       // Bỏ qua nếu trình duyệt chặn sessionStorage; vẫn truyền qua location.state
     }
     navigate("/booking", { state: bookingDraft });
   };
 
+  // ===== 3. TRẠNG THÁI ĐANG TẢI HOẶC KHÔNG TÌM THẤY CỤM SÂN =====
+  if (isLoadingField) {
+    return (
+      <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 bg-pale-green pt-24 pb-16 px-4 text-ink">
+        <Loader2 className="size-8 animate-spin text-emerald" />
+        <p className="font-body text-sm font-medium text-ink-muted">
+          Đang tải thông tin cụm sân...
+        </p>
+      </div>
+    );
+  }
+
+  if (fieldError || !field) {
+    return (
+      <div className="min-h-[70vh] bg-pale-green pt-28 pb-16 px-4">
+        <div className="mx-auto max-w-lg rounded-2xl border border-light-green bg-white p-8 text-center shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
+          <span className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-red-200 bg-red-50 text-red-500">
+            <AlertCircle size={26} />
+          </span>
+          <h1 className="mt-4 font-heading text-2xl font-bold uppercase text-forest">
+            Không tìm thấy cụm sân
+          </h1>
+          <p className="mt-2 font-body text-sm text-ink-muted">
+            {fieldError || "Cụm sân bạn truy cập không tồn tại hoặc đã ngừng hoạt động."}
+          </p>
+          <Button to="/fields" className="mt-6">
+            Quay lại danh sách sân
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  // Tính số tiền cọc ước tính theo % cọc thật từ pricing_rules (làm tròn nghìn)
+  const depositPercent = selectedBooking?.slot.depositPercent ?? 30;
   const depositEstimate = selectedBooking
-    ? Math.round((selectedBooking.price * 0.3) / 1000) * 1000
+    ? Math.round((selectedBooking.price * depositPercent) / 100 / 1000) * 1000
     : 0;
 
   return (
     <div className="bg-pale-green text-ink">
-      {/* ===== 2. KHỐI 1: HEADER GỘP TỔNG QUAN CỤM SÂN ===== */}
-      <FieldDetailHeader field={field} subFieldGroups={subFieldGroups} />
+      {/* ===== 4. HEADER TỔNG QUAN CỤM SÂN ===== */}
+      <FieldDetailHeader field={field} subFieldGroups={scheduleGroups} />
 
-      {/* ===== 3. KHỐI 2 & 3: CHỌN NGÀY + BẢNG LỊCH THEO TAB LOẠI SÂN ===== */}
+      {/* ===== 5. CHỌN NGÀY + LƯỚI LỊCH THEO TAB LOẠI SÂN ===== */}
       <section
         aria-label="Chọn ngày và khung giờ đặt sân"
         className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-10 space-y-3"
       >
-        <ScheduleDateBar
-          selectedDate={selectedDate}
-          onSelectDate={handleSelectDate}
-        />
+        <ScheduleDateBar selectedDate={selectedDate} onSelectDate={handleSelectDate} />
 
         <FieldScheduleTabs
-          fieldId={field.id}
-          subFieldGroups={subFieldGroups}
+          scheduleGroups={scheduleGroups}
           activeType={resolvedActiveType}
-          selectedDate={selectedDate}
           selectedBooking={selectedBooking}
+          isLoading={isLoadingSchedule}
+          errorMessage={scheduleError}
+          onRetry={reloadSchedule}
           onChangeType={setActiveType}
           onSelectSlot={handleSelectSlot}
         />
       </section>
 
-      {/* ===== 4. THANH TÓM TẮT ĐÁY (STICKY BOTTOM-0: TỰ DỪNG NGAY TRÊN FOOTER) ===== */}
+      {/* ===== 6. THANH TÓM TẮT ĐÁY (STICKY) KHI ĐÃ CHỌN 1 Ô ===== */}
       {selectedBooking && (
         <div
           aria-label="Tóm tắt khung giờ đã chọn"
@@ -120,15 +153,9 @@ export default function FieldDetailPage() {
                 <strong className="text-forest">
                   {selectedBooking.subField.name} ({selectedBooking.subField.type})
                 </strong>
-                <span
-                  aria-hidden="true"
-                  className="size-1.5 shrink-0 rounded-full bg-emerald/75"
-                />
+                <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
                 <span>{formatWeekdayAndDate(selectedDate)}</span>
-                <span
-                  aria-hidden="true"
-                  className="size-1.5 shrink-0 rounded-full bg-emerald/75"
-                />
+                <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
                 <strong className="text-emerald">
                   {selectedBooking.slot.startTime} – {selectedBooking.slot.endTime} (90 phút)
                 </strong>
@@ -140,12 +167,9 @@ export default function FieldDetailPage() {
                 </span>
                 <span className="inline-flex flex-wrap items-center gap-2 font-body text-xs font-semibold text-muted-emerald">
                   <span>{selectedBooking.slot.isPeakHour ? "Giờ vàng" : "Giờ thường"}</span>
-                  <span
-                    aria-hidden="true"
-                    className="size-1.5 shrink-0 rounded-full bg-emerald/75"
-                  />
+                  <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
                   <span>
-                    {selectedBooking.slot.isPeakHour
+                    {selectedBooking.slot.isPeakHour || !selectedBooking.slot.allowPayLater
                       ? `cọc tối thiểu ${formatCurrencyVnd(depositEstimate)} qua QR`
                       : "hỗ trợ trả sau 0đ hoặc QR"}
                   </span>
@@ -163,7 +187,6 @@ export default function FieldDetailPage() {
                 <ArrowRight className="h-4 w-4 text-champagne transition-transform group-hover:translate-x-1" />
               </Button>
             </div>
-
           </div>
         </div>
       )}

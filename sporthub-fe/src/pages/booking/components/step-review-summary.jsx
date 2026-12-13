@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Pencil } from "lucide-react";
 import { formatWeekdayAndDate } from "../../../utils/date-utils";
-import { formatCurrencyVnd } from "../../../data/mock-field-detail";
+import { formatCurrencyVnd } from "../../../utils/format-utils";
 import Button from "../../../components/ui/button";
 
 // ===== 1. HÀNG HIỂN THỊ NHÃN – GIÁ TRỊ DÙNG CHUNG =====
