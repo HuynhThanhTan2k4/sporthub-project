@@ -32,8 +32,8 @@ export default function DateInput({ value, onChange, isOpen, onToggle }) {
 
   return (
     <div className="relative">
-      <span className="mb-1.5 flex items-center gap-1.5 font-heading text-sm font-semibold uppercase tracking-wider text-forest">
-        <Calendar size={14} className="text-emerald shrink-0" />
+      <span className="mb-1.5 flex items-center gap-1.5 font-heading text-sm font-semibold uppercase tracking-wider text-heading">
+        <Calendar size={14} className="text-accent shrink-0" />
         <span>Ngày chơi</span>
       </span>
 
@@ -45,8 +45,8 @@ export default function DateInput({ value, onChange, isOpen, onToggle }) {
           value ? "text-ink" : "text-ink-muted"
         } ${
           isOpen
-            ? "border-forest bg-white ring-2 ring-forest/15"
-            : "border-white bg-white hover:border-forest/40"
+            ? "border-accent bg-surface ring-2 ring-accent/20"
+            : "border-white dark:border-border-subtle bg-surface hover:border-accent/60"
         }`}
       >
         <span className="truncate">
@@ -54,17 +54,17 @@ export default function DateInput({ value, onChange, isOpen, onToggle }) {
         </span>
         <span className="ml-2 flex shrink-0 items-center gap-2">
           {relativeDateBadge && (
-            <span className="rounded-md bg-pale-green px-2 py-0.5 font-body text-xs font-semibold text-emerald">
+            <span className="rounded-md bg-surface-muted px-2 py-0.5 font-body text-xs font-semibold text-accent">
               {relativeDateBadge}
             </span>
           )}
-          <Calendar size={15} className="shrink-0 text-emerald" />
+          <Calendar size={15} className="shrink-0 text-accent" />
         </span>
       </button>
 
       {/* Bảng lịch tháng dùng chung xổ xuống rộng bằng khít ô input */}
       {isOpen && (
-        <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 w-full min-w-[260px] rounded-xl border border-light-green bg-white p-3.5 shadow-2xl font-body">
+        <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 w-full min-w-[260px] rounded-xl border border-border-subtle bg-surface-elevated p-3.5 shadow-2xl font-body">
           <CalendarPicker value={value} onChange={onChange} />
         </div>
       )}

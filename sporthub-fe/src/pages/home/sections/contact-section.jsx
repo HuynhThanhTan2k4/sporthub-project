@@ -54,10 +54,10 @@ export default function ContactSection() {
     <section
       id="lien-he"
       aria-labelledby="tieu-de-ket-noi"
-      className="border-t border-light-green/70 bg-mint py-16 sm:py-24"
+      className="border-t border-border-subtle bg-mint py-16 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="overflow-hidden rounded-3xl border border-light-green bg-page shadow-[0_12px_32px_rgba(14,36,31,0.08)] lg:grid lg:grid-cols-12">
+        <div className="overflow-hidden rounded-3xl border border-border-subtle bg-surface shadow-[0_12px_32px_rgba(14,36,31,0.08)] lg:grid lg:grid-cols-12">
           {/* ===== 2.1. CỘT TRÁI (5 CỘT): THÔNG TIN KẾT NỐI & ĐỐI TÁC ===== */}
           <div className="relative flex flex-col justify-between bg-linear-to-br from-forest to-dark-emerald p-8 sm:p-10 lg:col-span-5 text-white overflow-hidden">
             {/* Họa tiết góc sân bóng chìm trang trí (thay cho chấm mờ AI) */}
@@ -91,7 +91,7 @@ export default function ContactSection() {
               </p>
 
               {/* Quyền lợi tóm tắt */}
-              <ul className="mt-6 space-y-2.5 border-t border-white/10 pt-6 font-body text-xs sm:text-sm text-pale-green">
+              <ul className="mt-6 space-y-2.5 border-t border-white/10 pt-6 font-body text-xs sm:text-sm text-light-green">
                 <li className="flex items-center gap-2.5">
                   <CheckCircle2 size={16} className="shrink-0 text-champagne" />
                   <span>Hỗ trợ người chơi tra cứu lịch trống nhanh chóng</span>
@@ -137,7 +137,7 @@ export default function ContactSection() {
 
           {/* ===== 2.2. CỘT PHẢI (7 CỘT): BIỂU MẪU TƯƠNG TÁC THEO VAI TRÒ ===== */}
           <div className="p-8 sm:p-10 lg:col-span-7">
-            <h3 className="font-heading text-2xl sm:text-3xl font-bold uppercase tracking-tight text-forest">
+            <h3 className="font-heading text-2xl sm:text-3xl font-bold uppercase tracking-tight text-heading">
               Gửi yêu cầu của bạn
             </h3>
             <p className="mt-1 font-body text-xs sm:text-sm text-ink-muted">
@@ -148,7 +148,7 @@ export default function ContactSection() {
             <div
               role="group"
               aria-label="Chọn vai trò liên hệ"
-              className="mt-5 grid grid-cols-2 gap-2.5 rounded-xl bg-pale-green p-1.5"
+              className="mt-5 grid grid-cols-2 gap-2.5 rounded-xl bg-surface-muted p-1.5"
             >
               {Object.entries(CONTACT_ROLE_CONFIG).map(([roleKey, config]) => {
                 const RoleIcon = config.Icon;
@@ -161,7 +161,7 @@ export default function ContactSection() {
                     className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 font-heading text-sm sm:text-base font-bold tracking-wide transition-all cursor-pointer ${
                       isSelected
                         ? "bg-emerald text-white shadow-xs"
-                        : "text-forest hover:bg-light-green/60"
+                        : "text-heading hover:bg-border-subtle/40"
                     }`}
                   >
                     <RoleIcon size={16} />
@@ -171,7 +171,7 @@ export default function ContactSection() {
               })}
             </div>
 
-            <p className="mt-2.5 font-body text-xs text-muted-emerald">
+            <p className="mt-2.5 font-body text-xs text-eyebrow">
               {roleInfo.shortDescription}
             </p>
 
@@ -181,7 +181,7 @@ export default function ContactSection() {
                 <div>
                   <label
                     htmlFor="ho-ten-lien-he"
-                    className="block font-heading text-xs font-bold uppercase tracking-wider text-forest"
+                    className="block font-heading text-xs font-bold uppercase tracking-wider text-heading"
                   >
                     Họ và tên
                   </label>
@@ -189,14 +189,14 @@ export default function ContactSection() {
                     id="ho-ten-lien-he"
                     type="text"
                     placeholder="Nguyễn Văn A"
-                    className="mt-1.5 w-full rounded-xl border border-light-green bg-white px-3.5 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-emerald focus:outline-none transition-colors"
+                    className="mt-1.5 w-full rounded-xl border border-border-subtle bg-surface-muted/40 px-3.5 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-accent focus:outline-none transition-colors"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="so-dien-thoai-lien-he"
-                    className="block font-heading text-xs font-bold uppercase tracking-wider text-forest"
+                    className="block font-heading text-xs font-bold uppercase tracking-wider text-heading"
                   >
                     Số điện thoại
                   </label>
@@ -204,7 +204,7 @@ export default function ContactSection() {
                     id="so-dien-thoai-lien-he"
                     type="tel"
                     placeholder="090x xxx xxx"
-                    className="mt-1.5 w-full rounded-xl border border-light-green bg-white px-3.5 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-emerald focus:outline-none transition-colors"
+                    className="mt-1.5 w-full rounded-xl border border-border-subtle bg-surface-muted/40 px-3.5 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-accent focus:outline-none transition-colors"
                   />
                 </div>
               </div>
@@ -212,7 +212,7 @@ export default function ContactSection() {
               <div>
                 <label
                   htmlFor="noi-dung-lien-he"
-                  className="block font-heading text-xs font-bold uppercase tracking-wider text-forest"
+                  className="block font-heading text-xs font-bold uppercase tracking-wider text-heading"
                 >
                   Nội dung trao đổi
                 </label>
@@ -220,7 +220,7 @@ export default function ContactSection() {
                   id="noi-dung-lien-he"
                   rows={3}
                   placeholder={roleInfo.messagePlaceholder}
-                  className="mt-1.5 w-full resize-none rounded-xl border border-light-green bg-white px-3.5 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-emerald focus:outline-none transition-colors"
+                  className="mt-1.5 w-full resize-none rounded-xl border border-border-subtle bg-surface-muted/40 px-3.5 py-2.5 font-body text-sm text-ink placeholder:text-ink-muted/50 focus:border-accent focus:outline-none transition-colors"
                 />
               </div>
 

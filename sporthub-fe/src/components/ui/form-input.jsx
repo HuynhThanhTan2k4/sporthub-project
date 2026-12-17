@@ -25,19 +25,19 @@ export default function FormInput({
           placeholder=" "
           required={required}
           autoComplete={autoComplete}
-          className={`peer h-13 w-full rounded-xl border bg-pale-green font-body font-semibold text-sm text-ink transition-all focus:outline-none ${
+          className={`peer h-13 w-full rounded-xl border bg-surface font-body font-semibold text-sm text-ink transition-all focus:outline-none ${
             error
               ? "border-red-500 focus:border-2 focus:border-red-600"
-              : "border-emerald/45 focus:border-2 focus:border-forest"
+              : "border-border-subtle focus:border-2 focus:border-accent"
           } ${isPassword ? "pl-4 pr-11" : "px-4"}`}
           {...props}
         />
         <label
           htmlFor={id}
-          className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 bg-pale-green px-1.5 font-body font-semibold text-sm transition-all duration-200 peer-focus:top-0 peer-focus:text-xs peer-focus:font-semibold peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:font-semibold ${
+          className={`pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 bg-surface px-1.5 font-body font-semibold text-sm transition-all duration-200 peer-focus:top-0 peer-focus:text-xs peer-focus:font-semibold peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:font-semibold ${
             error
               ? "text-red-600 peer-focus:text-red-600 peer-[:not(:placeholder-shown)]:text-red-600"
-              : "text-ink-muted peer-focus:text-forest peer-[:not(:placeholder-shown)]:text-forest"
+              : "text-ink-muted peer-focus:text-accent peer-[:not(:placeholder-shown)]:text-heading"
           }`}
         >
           {label}

@@ -30,9 +30,9 @@ export default function LocationSearchInput({
     <div className="relative">
       <label
         htmlFor="tim-kiem-san"
-        className="mb-1.5 flex items-center gap-1.5 font-heading text-sm font-semibold uppercase tracking-wider text-forest"
+        className="mb-1.5 flex items-center gap-1.5 font-heading text-sm font-semibold uppercase tracking-wider text-heading"
       >
-        <Search size={14} className="text-emerald shrink-0" />
+        <Search size={14} className="text-accent shrink-0" />
         <span>Tên sân hoặc phường/khu vực</span>
       </label>
 
@@ -46,14 +46,14 @@ export default function LocationSearchInput({
           onFocus={onOpen}
           onChange={(e) => onChangeText(e.target.value)}
           placeholder="Nhập tên sân, đường, phường..."
-          className="w-full h-11 rounded-xl border border-white bg-white pl-3.5 pr-9 font-body text-sm font-medium text-ink placeholder:font-medium placeholder:text-ink-muted outline-none transition-all hover:border-forest/40 focus:border-forest focus:ring-2 focus:ring-forest/15"
+          className="w-full h-11 rounded-xl border border-white dark:border-border-subtle bg-surface pl-3.5 pr-9 font-body text-sm font-medium text-ink placeholder:font-medium placeholder:text-ink-muted outline-none transition-all hover:border-accent/60 focus:border-accent focus:ring-2 focus:ring-accent/20"
         />
         {displayKeyword && (
           <button
             type="button"
             aria-label="Xóa từ khóa tìm kiếm"
             onClick={onClear}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink-muted hover:bg-pale-green hover:text-forest cursor-pointer"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink-muted hover:bg-surface-muted hover:text-heading cursor-pointer"
           >
             <X size={14} />
           </button>
@@ -76,8 +76,8 @@ export default function LocationSearchInput({
 
       {/* Bảng gợi ý Phường / Khu vực */}
       {isOpen && (
-        <div className="absolute left-0 top-[calc(100%+8px)] z-50 w-full min-w-[270px] rounded-xl border border-light-green bg-white p-1.5 shadow-2xl font-body">
-          <div className="mb-1 border-b border-light-green/60 px-2.5 py-1.5 font-heading text-xs font-semibold uppercase tracking-wider text-ink-muted">
+        <div className="absolute left-0 top-[calc(100%+8px)] z-50 w-full min-w-[270px] rounded-xl border border-border-subtle bg-surface-elevated p-1.5 shadow-2xl font-body">
+          <div className="mb-1 border-b border-border-subtle px-2.5 py-1.5 font-heading text-xs font-semibold uppercase tracking-wider text-ink-muted">
             {ward || !fieldName.trim()
               ? "Phường / Khu vực phổ biến"
               : "Gợi ý phường phù hợp"}
@@ -113,14 +113,14 @@ export default function LocationSearchInput({
                     className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors cursor-pointer ${
                       isSelected
                         ? "bg-emerald text-white"
-                        : "text-ink hover:bg-pale-green hover:text-forest"
+                        : "text-ink hover:bg-surface-muted hover:text-heading"
                     }`}
                   >
                     <span
                       className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${
                         isSelected
                           ? "bg-white/15 text-white"
-                          : "bg-pale-green text-emerald"
+                          : "bg-surface-muted text-accent"
                       }`}
                     >
                       <MapPin size={15} />
@@ -146,7 +146,7 @@ export default function LocationSearchInput({
                       className={`shrink-0 rounded-md px-2 py-0.5 font-body text-xs font-semibold ${
                         isSelected
                           ? "bg-white/20 text-white"
-                          : "bg-pale-green text-emerald"
+                          : "bg-surface-muted text-accent"
                       }`}
                     >
                       {item.fieldCount} sân
@@ -158,7 +158,7 @@ export default function LocationSearchInput({
           ) : (
             <div className="px-2.5 py-2.5 font-body text-xs text-ink-muted leading-relaxed">
               Không có phường khớp với từ khóa — bấm{" "}
-              <span className="font-semibold text-forest">Tìm sân</span> để tìm theo tên sân hoặc tên đường.
+              <span className="font-semibold text-heading">Tìm sân</span> để tìm theo tên sân hoặc tên đường.
             </div>
           )}
         </div>

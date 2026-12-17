@@ -67,7 +67,7 @@ export default function LoginForm({
         <div className="mt-2.5 flex justify-end">
           <button
             type="button"
-            className="font-body text-xs font-semibold text-emerald hover:text-forest underline-offset-4 hover:underline cursor-pointer"
+            className="font-body text-xs font-semibold text-accent hover:text-heading underline-offset-4 hover:underline cursor-pointer"
           >
             Quên mật khẩu?
           </button>
@@ -100,8 +100,8 @@ export default function LoginForm({
           role={feedback.type === "error" ? "alert" : "status"}
           className={`flex items-center justify-center rounded-xl p-3 text-center font-body text-xs sm:text-sm font-semibold transition-all ${
             feedback.type === "error"
-              ? "border border-red-500/30 bg-red-50 text-red-700"
-              : "border border-emerald/35 bg-mint/50 text-forest"
+              ? "border border-rose-500/30 bg-rose-500/12 text-rose-700 dark:text-rose-300"
+              : "border border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
           }`}
         >
           <span className="whitespace-pre-line leading-relaxed">
@@ -117,7 +117,7 @@ export default function LoginForm({
           <button
             type="button"
             onClick={onSwitchToRegister}
-            className="font-semibold text-emerald hover:text-forest underline-offset-4 hover:underline cursor-pointer"
+            className="font-semibold text-accent hover:text-heading underline-offset-4 hover:underline cursor-pointer"
           >
             Đăng ký ngay
           </button>

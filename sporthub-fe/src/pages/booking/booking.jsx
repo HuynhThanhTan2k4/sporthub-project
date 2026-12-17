@@ -65,12 +65,12 @@ export default function BookingPage() {
 
   if (!draft) {
     return (
-      <div className="min-h-[70vh] bg-pale-green pt-28 pb-16 px-4">
-        <div className="mx-auto max-w-lg rounded-2xl border border-light-green bg-white p-8 text-center shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
-          <span className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-light-green bg-pale-green text-emerald">
+      <div className="min-h-[70vh] bg-page pt-28 pb-16 px-4">
+        <div className="mx-auto max-w-lg rounded-2xl border border-border-subtle bg-surface p-8 text-center shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
+          <span className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-border-subtle bg-surface-muted text-accent">
             <CalendarX2 size={26} />
           </span>
-          <h1 className="mt-4 font-heading text-2xl font-bold uppercase text-forest">
+          <h1 className="mt-4 font-heading text-2xl font-bold uppercase text-heading">
             Chưa có khung giờ đặt sân
           </h1>
           <p className="mt-2 font-body text-sm text-ink-muted">

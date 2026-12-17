@@ -18,19 +18,19 @@ import Button from "../../../components/ui/button";
 const PAYMENT_STATUS_META = {
   PAID: {
     label: "Đã thanh toán toàn bộ",
-    badgeClass: "border-emerald/25 bg-pale-green text-emerald",
+    badgeClass: "border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
   },
   PARTIALLY_PAID: {
     label: "Đã cọc 30%",
-    badgeClass: "border-champagne bg-[#FEF9EC] text-[#9A7414]",
+    badgeClass: "border-champagne dark:border-gold/45 bg-[#FEF9EC] dark:bg-amber-950/40 text-[#9A7414] dark:text-champagne",
   },
   UNPAID: {
     label: "Thanh toán tại sân",
-    badgeClass: "border-slate-200 bg-slate-100 text-slate-600",
+    badgeClass: "border-border-subtle bg-surface-muted text-ink-muted",
   },
 };
 
-function DetailRow({ label, value, valueClassName = "text-forest" }) {
+function DetailRow({ label, value, valueClassName = "text-heading" }) {
   return (
     <div className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
       <span className="shrink-0 font-body text-sm font-normal text-ink-muted">
@@ -72,14 +72,14 @@ export default function StepBookingSuccess({
   };
 
   return (
-    <div className="mx-auto max-w-2xl overflow-hidden rounded-2xl border border-light-green bg-white shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
+    <div className="mx-auto max-w-2xl overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
       {/* 2.1. Đầu thẻ: Thông báo thành công + Mã đơn + Trạng thái đơn */}
-      <div className="border-b border-light-green/70 bg-page/70 px-5 py-6 text-center sm:px-6">
-        <span className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-emerald/25 bg-pale-green text-emerald">
+      <div className="border-b border-border-subtle bg-surface-muted/40 px-5 py-6 text-center sm:px-6">
+        <span className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-500/12 text-accent">
           <CheckCircle2 size={30} />
         </span>
 
-        <h1 className="mt-3 font-heading text-2xl sm:text-3xl font-bold uppercase tracking-wide text-forest">
+        <h1 className="mt-3 font-heading text-2xl sm:text-3xl font-bold uppercase tracking-wide text-heading">
           Đặt sân thành công
         </h1>
         <p className="mt-1 font-body text-sm text-ink-muted">
@@ -91,17 +91,17 @@ export default function StepBookingSuccess({
           <button
             type="button"
             onClick={handleCopyCode}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-light-green bg-white px-3 py-1.5 font-body text-xs font-bold text-forest transition-colors hover:border-emerald cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 py-1.5 font-body text-xs font-bold text-heading transition-colors hover:border-accent cursor-pointer"
           >
-            <span>Mã đơn: {bookingOrder.bookingCode}</span>
+            <span className="font-mono">Mã đơn: {bookingOrder.bookingCode}</span>
             {isCopiedCode ? (
-              <Check size={13} className="text-emerald" />
+              <Check size={13} className="text-accent" />
             ) : (
               <Copy size={13} className="text-ink-muted" />
             )}
           </button>
 
-          <span className="inline-flex items-center rounded-lg border border-emerald/25 bg-pale-green px-3 py-1.5 font-body text-xs font-semibold text-emerald">
+          <span className="inline-flex items-center rounded-lg border border-emerald-500/30 bg-emerald-500/12 px-3 py-1.5 font-body text-xs font-semibold text-emerald-700 dark:text-emerald-300">
             Đã xác nhận
           </span>
 
@@ -116,24 +116,24 @@ export default function StepBookingSuccess({
       {/* 2.2. Thân thẻ 1 cột gọn: Ảnh sân -> Chi tiết lịch & người đặt -> Tổng kết tiền */}
       <div className="space-y-4 p-5 sm:p-6">
         {/* Khối ảnh và thông tin cơ sở sân */}
-        <div className="flex items-start gap-4 rounded-xl border border-light-green/80 bg-page/60 p-3.5">
+        <div className="flex items-start gap-4 rounded-xl border border-border-subtle bg-surface-muted/40 p-3.5">
           <img
             src={field.coverImage}
             alt={field.name}
             onError={handleFieldImageError}
-            className="size-20 shrink-0 rounded-xl border border-light-green/70 object-cover"
+            className="size-20 shrink-0 rounded-xl border border-border-subtle object-cover"
           />
           <div className="min-w-0 flex-1">
-            <h2 className="font-heading text-lg font-bold uppercase leading-tight text-forest">
+            <h2 className="font-heading text-lg font-bold uppercase leading-tight text-heading">
               {field.name}
             </h2>
             <p className="mt-1 flex items-start gap-1.5 font-body text-xs text-ink-muted">
-              <MapPin size={13} className="mt-0.5 shrink-0 text-emerald" />
+              <MapPin size={13} className="mt-0.5 shrink-0 text-accent" />
               <span>{field.address}</span>
             </p>
             {field.phone && (
-              <p className="mt-1 flex items-center gap-1.5 font-body text-xs font-semibold text-forest">
-                <Phone size={12} className="shrink-0 text-emerald" />
+              <p className="mt-1 flex items-center gap-1.5 font-body text-xs font-semibold text-heading">
+                <Phone size={12} className="shrink-0 text-accent" />
                 <span>{field.phone}</span>
               </p>
             )}
@@ -141,7 +141,7 @@ export default function StepBookingSuccess({
         </div>
 
         {/* Chi tiết lịch đá & người đặt */}
-        <div className="divide-y divide-light-green/60 rounded-xl border border-light-green/80 bg-white px-4 py-1">
+        <div className="divide-y divide-border-subtle/70 rounded-xl border border-border-subtle bg-surface px-4 py-1">
           <DetailRow label="Sân con" value={`${subField.name} (${subField.type})`} />
           <DetailRow label="Ngày thi đấu" value={formatWeekdayAndDate(selectedDate)} />
           <DetailRow
@@ -166,7 +166,7 @@ export default function StepBookingSuccess({
         </div>
 
         {/* Tóm tắt thanh toán */}
-        <div className="divide-y divide-light-green/60 rounded-xl border border-light-green/80 bg-page/60 px-4 py-1">
+        <div className="divide-y divide-border-subtle/70 rounded-xl border border-border-subtle bg-surface-muted/40 px-4 py-1">
           <DetailRow
             label="Tổng tiền sân"
             value={formatCurrencyVnd(bookingOrder.totalAmount)}
@@ -174,15 +174,15 @@ export default function StepBookingSuccess({
           <DetailRow
             label="Đã thanh toán"
             value={formatCurrencyVnd(paidAmount)}
-            valueClassName="text-emerald"
+            valueClassName="text-accent"
           />
           <div className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-            <span className="shrink-0 font-body text-sm font-bold text-forest">
+            <span className="shrink-0 font-body text-sm font-bold text-heading">
               Còn lại thanh toán tại sân
             </span>
             <span
-              className={`font-heading text-2xl font-bold leading-none sm:text-right ${
-                remainingAmount > 0 ? "text-forest" : "text-emerald"
+              className={`font-heading text-2xl font-bold leading-none sm:text-right tabular-nums ${
+                remainingAmount > 0 ? "text-heading" : "text-accent"
               }`}
             >
               {formatCurrencyVnd(remainingAmount)}
@@ -192,16 +192,16 @@ export default function StepBookingSuccess({
       </div>
 
       {/* 2.3. Thanh nút điều hướng cuối trang */}
-      <div className="flex flex-col gap-2.5 border-t border-light-green/70 bg-page/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div className="flex flex-col gap-2.5 border-t border-border-subtle bg-surface-muted/30 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         {field.googleMapsUrl ? (
           <Button
             variant="secondary"
             href={field.googleMapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-forest"
+            className="text-heading"
           >
-            <Map size={15} className="text-emerald" />
+            <Map size={15} className="text-accent" />
             <span>Mở Google Maps</span>
           </Button>
         ) : (

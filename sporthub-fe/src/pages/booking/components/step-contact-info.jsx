@@ -50,7 +50,7 @@ function validateContactForm(values) {
 function ContactField({ id, label, required = false, icon: Icon, error, ...inputProps }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block font-body text-xs font-bold text-forest">
+      <label htmlFor={id} className="mb-1.5 block font-body text-xs font-bold text-heading">
         {label}{" "}
         {required ? (
           <span className="text-red-500">*</span>
@@ -66,10 +66,10 @@ function ContactField({ id, label, required = false, icon: Icon, error, ...input
         />
         <input
           id={id}
-          className={`h-11 w-full rounded-xl border bg-white pl-10 pr-3.5 font-body text-sm font-medium text-ink transition-colors placeholder:text-ink-muted/55 focus:outline-none focus:ring-2 ${
+          className={`h-11 w-full rounded-xl border bg-surface pl-10 pr-3.5 font-body text-sm font-medium text-ink transition-colors placeholder:text-ink-muted/55 focus:outline-none focus:ring-2 ${
             error
               ? "border-red-500 focus:border-red-600 focus:ring-red-500/20"
-              : "border-light-green hover:border-soft-green focus:border-emerald focus:ring-emerald/20"
+              : "border-border-subtle hover:border-soft-green focus:border-accent focus:ring-accent/20"
           }`}
           {...inputProps}
         />
@@ -127,11 +127,11 @@ export default function StepContactInfo({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="overflow-hidden rounded-2xl border border-light-green bg-white shadow-[0_2px_8px_rgba(24,56,45,0.04)]"
+      className="overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-[0_2px_8px_rgba(24,56,45,0.04)]"
     >
       {/* 3.1. Tiêu đề */}
-      <div className="border-b border-light-green/70 px-5 py-4 sm:px-6">
-        <h1 className="font-heading text-2xl font-bold uppercase tracking-wide text-forest">
+      <div className="border-b border-border-subtle px-5 py-4 sm:px-6">
+        <h1 className="font-heading text-2xl font-bold uppercase tracking-wide text-heading">
           Nhập thông tin đặt sân
         </h1>
         <p className="mt-1 font-body text-sm text-ink-muted">

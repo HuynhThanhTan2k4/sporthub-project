@@ -23,7 +23,7 @@ const ROLE_LABELS = {
   PLAYER: "Người chơi",
 };
 
-export default function UserMenu({ user, onLogout }) {
+export default function UserMenu({ user, onLogout, variant = "navbar" }) {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
@@ -106,6 +106,7 @@ export default function UserMenu({ user, onLogout }) {
 
   const isAdminOrStaff = user?.role === "ADMIN" || user?.role === "STAFF";
   const isOwner = user?.role === "FIELD_OWNER";
+  const isNavbar = variant === "navbar";
 
   return (
     <div ref={containerRef} className="relative flex items-center gap-2">
@@ -118,34 +119,40 @@ export default function UserMenu({ user, onLogout }) {
             setBellOpen((prev) => !prev);
             setMenuOpen(false);
           }}
-          className="relative w-10 h-10 rounded-full bg-emerald-50 hover:bg-emerald-100 text-[#0f4c3a] flex items-center justify-center transition cursor-pointer"
+          className={`relative flex items-center justify-center transition-colors cursor-pointer ${
+            isNavbar
+              ? "size-9 rounded-xl bg-white/8 hover:bg-white/15 border border-white/15 text-champagne"
+              : "size-9 sm:size-10 rounded-xl bg-surface-muted hover:border-accent border border-border-subtle text-heading"
+          }`}
         >
-          <Bell className="w-5 h-5" />
+          <Bell className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
           {unreadCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow">
+            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow">
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           )}
         </button>
 
         {bellOpen && (
-          <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-emerald-100 overflow-hidden z-50">
-            <div className="px-4 py-3 border-b border-emerald-50 flex items-center justify-between bg-[#f8fbf9]">
-              <span className="text-sm font-bold text-[#0f291e]">Thông báo</span>
+          <div className="absolute right-0 mt-2.5 w-80 sm:w-96 bg-surface-elevated rounded-2xl shadow-2xl border border-border-subtle overflow-hidden z-50">
+            <div className="px-4 py-3 border-b border-border-subtle flex items-center justify-between bg-surface-muted/70">
+              <span className="font-heading text-base font-bold uppercase tracking-wide text-heading">
+                Thông báo
+              </span>
               {unreadCount > 0 && (
                 <button
                   type="button"
                   onClick={handleMarkAllRead}
-                  className="text-xs font-semibold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-semibold text-accent hover:underline inline-flex items-center gap-1 cursor-pointer"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />
                   Đánh dấu đã đọc
                 </button>
               )}
             </div>
-            <div className="max-h-80 overflow-y-auto divide-y divide-emerald-50">
+            <div className="max-h-80 overflow-y-auto divide-y divide-border-subtle/60">
               {notifications.length === 0 ? (
-                <div className="px-4 py-8 text-center text-xs text-gray-500">
+                <div className="px-4 py-8 text-center text-xs text-ink-muted">
                   Chưa có thông báo nào.
                 </div>
               ) : (
@@ -154,20 +161,20 @@ export default function UserMenu({ user, onLogout }) {
                     key={item.id}
                     type="button"
                     onClick={() => handleNotificationClick(item)}
-                    className={`w-full text-left px-4 py-3 hover:bg-emerald-50/60 transition cursor-pointer flex items-start gap-3 ${
-                      item.isRead ? "bg-white" : "bg-emerald-50/40"
+                    className={`w-full text-left px-4 py-3 hover:bg-surface-muted transition cursor-pointer flex items-start gap-3 ${
+                      item.isRead ? "bg-surface-elevated" : "bg-surface-muted/60"
                     }`}
                   >
                     <span
                       className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${
-                        item.isRead ? "bg-gray-200" : "bg-emerald-600"
+                        item.isRead ? "bg-border-subtle" : "bg-accent"
                       }`}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-[#0f291e] truncate">
+                      <p className="text-xs font-semibold text-heading truncate">
                         {item.title}
                       </p>
-                      <p className="text-xs text-[#4a6357] mt-0.5 line-clamp-2">
+                      <p className="text-xs text-ink-muted mt-0.5 line-clamp-2">
                         {item.message}
                       </p>
                     </div>
@@ -188,39 +195,59 @@ export default function UserMenu({ user, onLogout }) {
             setMenuOpen((prev) => !prev);
             setBellOpen(false);
           }}
-          className="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-white border border-emerald-100 hover:border-emerald-300 shadow-xs transition cursor-pointer"
+          className={`flex items-center gap-2 transition-colors cursor-pointer ${
+            isNavbar
+              ? "h-9 pl-1.5 pr-2.5 rounded-xl bg-white/8 hover:bg-white/15 border border-white/15 text-white"
+              : "h-9 sm:h-10 pl-1.5 pr-3 rounded-xl bg-surface border border-border-subtle hover:border-accent text-heading shadow-xs"
+          }`}
         >
-          <span className="w-8 h-8 rounded-full bg-[#0f4c3a] text-white text-xs font-bold flex items-center justify-center">
+          <span
+            className={`w-6.5 h-6.5 sm:w-7 sm:h-7 rounded-lg text-[11px] font-bold flex items-center justify-center shrink-0 ${
+              isNavbar
+                ? "bg-champagne text-forest"
+                : "bg-emerald text-white"
+            }`}
+          >
             {initials || "SH"}
           </span>
           <span className="hidden sm:block text-left">
-            <span className="block text-xs font-bold text-[#0f291e] leading-tight max-w-[120px] truncate">
+            <span
+              className={`block text-xs font-bold leading-tight max-w-[110px] truncate ${
+                isNavbar ? "text-white" : "text-heading"
+              }`}
+            >
               {displayName}
             </span>
-            <span className="block text-[10px] text-emerald-700 font-medium leading-tight">
+            <span
+              className={`block text-[10px] font-medium leading-tight ${
+                isNavbar ? "text-champagne" : "text-accent"
+              }`}
+            >
               {ROLE_LABELS[user?.role] || user?.role || "Thành viên"}
             </span>
           </span>
-          <ChevronDown className="w-3.5 h-3.5 text-gray-500" />
+          <ChevronDown
+            className={`w-3.5 h-3.5 ${isNavbar ? "text-light-green/80" : "text-ink-muted"}`}
+          />
         </button>
 
         {menuOpen && (
-          <div className="absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-emerald-100 py-2 z-50">
-            <div className="px-4 py-2 border-b border-emerald-50">
-              <p className="text-xs font-bold text-[#0f291e] truncate">{displayName}</p>
-              <p className="text-[11px] text-[#4a6357] truncate">
+          <div className="absolute right-0 mt-2.5 w-64 bg-surface-elevated rounded-2xl shadow-2xl border border-border-subtle py-2 z-50">
+            <div className="px-4 py-2.5 border-b border-border-subtle">
+              <p className="text-xs font-bold text-heading truncate">{displayName}</p>
+              <p className="text-[11px] text-ink-muted truncate">
                 {user?.phone || user?.email || user?.username}
               </p>
             </div>
 
-            <div className="py-1">
+            <div className="py-1.5">
               {isAdminOrStaff && (
                 <Link
                   to="/admin"
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-50 transition"
+                  className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-heading hover:bg-surface-muted transition"
                 >
-                  <ShieldCheck className="w-4 h-4 text-emerald-700" />
+                  <ShieldCheck className="w-4 h-4 text-accent" />
                   Trang quản trị
                 </Link>
               )}
@@ -229,9 +256,9 @@ export default function UserMenu({ user, onLogout }) {
                 <Link
                   to="/owner"
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-50 transition"
+                  className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-heading hover:bg-surface-muted transition"
                 >
-                  <LayoutDashboard className="w-4 h-4 text-emerald-700" />
+                  <LayoutDashboard className="w-4 h-4 text-accent" />
                   Kênh chủ sân
                 </Link>
               )}
@@ -239,30 +266,30 @@ export default function UserMenu({ user, onLogout }) {
               <Link
                 to="/account/profile"
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#1b3a2d] hover:bg-emerald-50 transition"
+                className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-ink hover:bg-surface-muted transition"
               >
-                <UserIcon className="w-4 h-4 text-emerald-700" />
+                <UserIcon className="w-4 h-4 text-accent" />
                 Thông tin tài khoản
               </Link>
 
               <Link
                 to="/account/bookings"
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-[#1b3a2d] hover:bg-emerald-50 transition"
+                className="flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-ink hover:bg-surface-muted transition"
               >
-                <CalendarDays className="w-4 h-4 text-emerald-700" />
+                <CalendarDays className="w-4 h-4 text-accent" />
                 Lịch đặt của tôi
               </Link>
             </div>
 
-            <div className="border-t border-emerald-50 pt-1">
+            <div className="border-t border-border-subtle pt-1">
               <button
                 type="button"
                 onClick={() => {
                   setMenuOpen(false);
                   onLogout?.();
                 }}
-                className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 Đăng xuất

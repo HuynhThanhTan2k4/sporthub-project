@@ -37,14 +37,14 @@ export default function Pagination({
     <div className={className}>
       <nav
         aria-label={ariaLabel}
-        className="inline-flex items-center gap-1 rounded-full border border-light-green bg-white/95 p-1 shadow-[0_2px_10px_rgba(24,56,45,0.05)]"
+        className="inline-flex items-center gap-1 rounded-full border border-border-subtle bg-surface/95 p-1 shadow-[0_2px_10px_rgba(24,56,45,0.05)]"
       >
         <button
           type="button"
           aria-label="Trang trước"
           disabled={safePage === 1}
           onClick={() => onPageChange?.(safePage - 1)}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-forest transition-colors hover:bg-pale-green disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+          className="flex h-8 w-8 items-center justify-center rounded-full text-heading transition-colors hover:bg-surface-muted disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
         >
           <ChevronLeft size={15} />
         </button>
@@ -65,8 +65,8 @@ export default function Pagination({
               onClick={() => onPageChange?.(item)}
               className={`flex h-8 min-w-8 items-center justify-center rounded-full border px-2.5 font-body text-xs transition-all cursor-pointer ${
                 item === safePage
-                  ? "border-emerald/45 bg-pale-green font-bold text-forest"
-                  : "border-transparent font-semibold text-ink-muted hover:bg-pale-green/60 hover:text-forest"
+                  ? "border-accent/45 bg-surface-muted font-bold text-heading"
+                  : "border-transparent font-semibold text-ink-muted hover:bg-surface-muted/60 hover:text-heading"
               }`}
             >
               {item}
@@ -79,7 +79,7 @@ export default function Pagination({
           aria-label="Trang sau"
           disabled={safePage === totalPages}
           onClick={() => onPageChange?.(safePage + 1)}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-forest transition-colors hover:bg-pale-green disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
+          className="flex h-8 w-8 items-center justify-center rounded-full text-heading transition-colors hover:bg-surface-muted disabled:opacity-35 disabled:pointer-events-none cursor-pointer"
         >
           <ChevronRight size={15} />
         </button>

@@ -130,7 +130,7 @@ export default function SearchBar({ quickSelection = null, initialValues = {}, o
     <form
       ref={containerRef}
       onSubmit={handleSubmit}
-      className="relative z-30 w-full rounded-xl border border-white/60 bg-light-green p-4 md:p-5 shadow-xl text-left font-body"
+      className="relative z-30 w-full rounded-xl border border-white/60 dark:border-border-subtle bg-light-green dark:bg-surface-elevated/95 p-4 md:p-5 shadow-xl text-left font-body"
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
         {/* 2.1. Ô gộp: Tìm tên sân hoặc Phường / Khu vực */}

@@ -8,6 +8,15 @@ import {
 } from "../../services/management-api";
 import { FALLBACK_FIELD_IMAGE, handleFieldImageError } from "../../utils/image-utils";
 import FieldWorkbenchModal from "./components/field-workbench-modal";
+import CustomSelect from "../../components/ui/custom-select";
+import CustomCheckbox from "../../components/ui/custom-checkbox";
+import ConfirmDialog from "../../components/ui/confirm-dialog";
+
+const FIELD_STATUS_OPTIONS = [
+  { value: "", label: "Tất cả trạng thái" },
+  { value: "ACTIVE", label: "Hoạt động", dotClass: "bg-emerald-500" },
+  { value: "INACTIVE", label: "Tạm ngưng", dotClass: "bg-amber-500" },
+];
 
 export default function AdminFieldsPage() {
   const [fields, setFields] = useState([]);
@@ -16,6 +25,8 @@ export default function AdminFieldsPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [selectedIds, setSelectedIds] = useState([]);
   const [modalFieldId, setModalFieldId] = useState(undefined);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
   const loadFields = useCallback(async () => {
@@ -64,52 +75,60 @@ export default function AdminFieldsPage() {
     }
   };
 
-  const handleDeleteField = async (field) => {
-    if (!window.confirm(`Xác nhận ngưng/xóa cụm sân "${field.name}"?`)) return;
+  const handleConfirmDeleteField = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await deleteAdminField(field.id);
+      await deleteAdminField(deleteTarget.id);
+      setDeleteTarget(null);
+      setFeedback({ type: "success", text: `Đã ngưng hoạt động cụm sân "${deleteTarget.name}".` });
       loadFields();
     } catch (err) {
       setFeedback({ type: "error", text: err?.message || "Không thể xóa sân." });
+    } finally {
+      setDeleting(false);
     }
+  };
+
+  const allSelected = fields.length > 0 && fields.every((f) => selectedIds.includes(f.id));
+  const toggleSelectAll = (checked) => {
+    setSelectedIds(checked ? fields.map((f) => f.id) : []);
   };
 
   return (
     <div className="space-y-4">
       {feedback && (
         <div
-          className={`p-3 rounded-xl text-xs font-medium ${
+          className={`p-3 rounded-xl text-xs font-medium border ${
             feedback.type === "success"
-              ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-              : "bg-rose-50 text-rose-700 border border-rose-200"
+              ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
+              : "bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25"
           }`}
         >
           {feedback.text}
         </div>
       )}
 
-      <div className="bg-white rounded-2xl border border-emerald-100 p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+      <div className="bg-surface rounded-2xl border border-border-subtle p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
           <div className="relative flex-1 min-w-[200px] max-w-sm">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Tìm theo tên sân, phường..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl border border-emerald-200 text-xs"
+              className="w-full h-10 pl-9 pr-3 rounded-xl border border-border-subtle bg-surface-muted/40 text-xs text-ink placeholder:text-ink-muted/65 focus:outline-none focus:border-accent"
             />
           </div>
 
-          <select
+          <CustomSelect
+            ariaLabel="Lọc trạng thái sân"
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-emerald-200 text-xs bg-white"
-          >
-            <option value="">Tất cả trạng thái</option>
-            <option value="ACTIVE">Hoạt động</option>
-            <option value="INACTIVE">Tạm ngưng</option>
-          </select>
+            onChange={setStatusFilter}
+            options={FIELD_STATUS_OPTIONS}
+            minWidthClass="min-w-[180px]"
+          />
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -118,14 +137,14 @@ export default function AdminFieldsPage() {
               <button
                 type="button"
                 onClick={() => handleBulkStatus("ACTIVE")}
-                className="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-semibold cursor-pointer"
+                className="h-10 px-3 rounded-xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-semibold cursor-pointer"
               >
                 Mở hoạt động ({selectedIds.length})
               </button>
               <button
                 type="button"
                 onClick={() => handleBulkStatus("INACTIVE")}
-                className="px-3 py-2 rounded-xl bg-amber-50 text-amber-800 text-xs font-semibold cursor-pointer"
+                className="h-10 px-3 rounded-xl bg-amber-500/12 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-semibold cursor-pointer"
               >
                 Tạm ngưng ({selectedIds.length})
               </button>
@@ -135,7 +154,7 @@ export default function AdminFieldsPage() {
           <button
             type="button"
             onClick={() => downloadAdminCsv("fields", { q, status: statusFilter }, "sporthub-fields.csv")}
-            className="px-3 py-2 rounded-xl border border-emerald-200 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-emerald-50 cursor-pointer"
+            className="h-10 px-3.5 rounded-xl border border-border-subtle bg-surface text-heading text-xs font-semibold inline-flex items-center gap-1.5 hover:border-accent cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Xuất CSV
@@ -144,7 +163,7 @@ export default function AdminFieldsPage() {
           <button
             type="button"
             onClick={() => setModalFieldId(null)}
-            className="px-4 py-2 rounded-xl bg-[#0f4c3a] text-white text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-[#0b3b2d] cursor-pointer"
+            className="h-10 px-4 rounded-xl bg-emerald hover:bg-forest text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <Plus className="w-4 h-4" />
             Thêm cụm sân
@@ -152,81 +171,89 @@ export default function AdminFieldsPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-emerald-100 overflow-hidden shadow-xs">
+      <div className="bg-surface rounded-2xl border border-border-subtle overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#f8fbf9] border-b border-emerald-100 text-[#4a6357] uppercase">
+          <table className="w-full text-left text-xs sm:text-sm">
+            <thead className="bg-surface-muted/70 border-b border-border-subtle text-ink-muted uppercase text-xs">
               <tr>
-                <th className="px-4 py-3 w-10"></th>
-                <th className="px-4 py-3 font-bold">Cụm sân</th>
-                <th className="px-4 py-3 font-bold">Khu vực</th>
-                <th className="px-4 py-3 font-bold">Chủ sân</th>
-                <th className="px-4 py-3 font-bold">Sân con / Giá</th>
-                <th className="px-4 py-3 font-bold">Trạng thái</th>
-                <th className="px-4 py-3 font-bold text-right">Thao tác</th>
+                <th className="px-4 py-3.5 w-10">
+                  <CustomCheckbox
+                    ariaLabel="Chọn tất cả cụm sân"
+                    checked={allSelected}
+                    onChange={toggleSelectAll}
+                  />
+                </th>
+                <th className="px-4 py-3.5 font-bold">Cụm sân</th>
+                <th className="px-4 py-3.5 font-bold">Khu vực</th>
+                <th className="px-4 py-3.5 font-bold">Chủ sân</th>
+                <th className="px-4 py-3.5 font-bold">Sân con / Giá</th>
+                <th className="px-4 py-3.5 font-bold">Trạng thái</th>
+                <th className="px-4 py-3.5 font-bold text-right">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-emerald-50">
+            <tbody className="divide-y divide-border-subtle/60">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-[#4a6357]">
+                  <td colSpan={7} className="px-4 py-10 text-center text-ink-muted">
                     Đang tải danh sách cụm sân...
                   </td>
                 </tr>
               ) : fields.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-[#4a6357]">
+                  <td colSpan={7} className="px-4 py-10 text-center text-ink-muted">
                     Chưa có cụm sân nào phù hợp.
                   </td>
                 </tr>
               ) : (
                 fields.map((f) => (
-                  <tr key={f.id} className="hover:bg-emerald-50/30">
-                    <td className="px-4 py-3">
-                      <input
-                        type="checkbox"
+                  <tr key={f.id} className="hover:bg-surface-muted/40 transition-colors">
+                    <td className="px-4 py-3.5">
+                      <CustomCheckbox
+                        ariaLabel={`Chọn ${f.name}`}
                         checked={selectedIds.includes(f.id)}
                         onChange={() => toggleSelect(f.id)}
                       />
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3.5">
                       <div className="flex items-center gap-3">
                         <img
                           src={f.coverImage || FALLBACK_FIELD_IMAGE}
                           alt={f.name}
                           onError={handleFieldImageError}
-                          className="w-12 h-9 rounded-lg object-cover bg-emerald-50 shrink-0"
+                          className="w-14 h-10 rounded-lg object-cover bg-surface-muted shrink-0"
                         />
                         <div>
-                          <p className="font-bold text-[#0f291e]">{f.name}</p>
-                          <p className="text-[#4a6357] truncate max-w-[220px]">{f.fullAddress || f.streetAddress}</p>
+                          <p className="font-bold text-heading">{f.name}</p>
+                          <p className="text-xs text-ink-muted truncate max-w-[220px]">
+                            {f.fullAddress || f.streetAddress}
+                          </p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-[#1b3a2d]">{f.ward}</td>
-                    <td className="px-4 py-3 text-[#4a6357]">{f.ownerName || "Hệ thống"}</td>
-                    <td className="px-4 py-3">
-                      <span className="font-semibold text-[#0f4c3a]">{f.subFieldsCount ?? 0} sân con</span>
-                      <span className="text-[#4a6357]"> • {f.pricingRulesCount ?? 0} khung giá</span>
+                    <td className="px-4 py-3.5 text-ink">{f.ward}</td>
+                    <td className="px-4 py-3.5 text-ink-muted">{f.ownerName || "Hệ thống"}</td>
+                    <td className="px-4 py-3.5 text-xs">
+                      <span className="font-semibold text-accent">{f.subFieldsCount ?? 0} sân con</span>
+                      <span className="text-ink-muted"> • {f.pricingRulesCount ?? 0} khung giá</span>
                     </td>
-                    <td className="px-4 py-3">
-                      <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 font-semibold text-[11px]">
+                    <td className="px-4 py-3.5">
+                      <span className="px-2.5 py-1 rounded-full bg-surface-muted border border-border-subtle text-heading font-semibold text-[11px]">
                         {f.status}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                    <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => setModalFieldId(f.id)}
-                        className="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 font-semibold hover:bg-emerald-100 inline-flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg bg-surface-muted border border-border-subtle text-heading text-xs font-semibold hover:border-accent inline-flex items-center gap-1 cursor-pointer"
                       >
-                        <Settings2 className="w-3.5 h-3.5" />
+                        <Settings2 className="w-3.5 h-3.5 text-accent" />
                         Cấu hình
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDeleteField(f)}
-                        className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 inline-flex items-center cursor-pointer"
+                        onClick={() => setDeleteTarget(f)}
+                        className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-500/12 inline-flex items-center cursor-pointer"
                         aria-label={`Xóa ${f.name}`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -248,6 +275,20 @@ export default function AdminFieldsPage() {
           onSaved={loadFields}
         />
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(deleteTarget)}
+        title="Ngưng hoạt động cụm sân"
+        message={
+          deleteTarget
+            ? `Bạn chắc chắn muốn ngưng/xóa cụm sân "${deleteTarget.name}"?`
+            : ""
+        }
+        confirmLabel="Xác nhận xóa"
+        loading={deleting}
+        onConfirm={handleConfirmDeleteField}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

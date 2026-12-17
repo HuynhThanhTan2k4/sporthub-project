@@ -64,21 +64,21 @@ export default function ReviewSection() {
     <section
       id="danh-gia"
       aria-labelledby="tieu-de-danh-gia"
-      className="border-t border-light-green/80 bg-pale-green py-16 sm:py-20 text-ink"
+      className="border-t border-border-subtle bg-pale-green py-16 sm:py-20 text-ink"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {/* 2.1. Header: 2 dòng bắt đầu thẳng hàng nhau ở mép trái */}
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <span className="font-heading text-xs sm:text-sm font-semibold uppercase tracking-wider text-muted-emerald">
+            <span className="font-heading text-xs sm:text-sm font-semibold uppercase tracking-wider text-eyebrow">
               Dữ liệu đánh giá minh bạch
             </span>
             <h2
               id="tieu-de-danh-gia"
-              className="mt-1 font-heading text-3xl sm:text-4xl lg:text-5xl font-bold uppercase tracking-tight text-forest"
+              className="mt-1 font-heading text-3xl sm:text-4xl lg:text-5xl font-bold uppercase tracking-tight text-heading"
             >
               Đánh giá thực <br />
-              <span className="text-emerald">từ người sử dụng</span>
+              <span className="text-accent">từ người sử dụng</span>
             </h2>
           </div>
 
@@ -94,7 +94,7 @@ export default function ReviewSection() {
           {reviews.map((review) => (
             <article
               key={review.id}
-              className="flex flex-col rounded-2xl border border-light-green bg-page p-6 sm:p-7 shadow-[0_2px_10px_rgba(24,56,45,0.04)]"
+              className="flex flex-col rounded-2xl border border-border-subtle bg-surface p-6 sm:p-7 shadow-[0_2px_10px_rgba(24,56,45,0.04)]"
             >
               {/* Hàng trên: 1. Điểm đánh giá (trái) & Icon Quote (góc phải) */}
               <div className="flex items-center justify-between gap-3">
@@ -110,30 +110,30 @@ export default function ReviewSection() {
                       />
                     ))}
                   </div>
-                  <span className="rounded-md border border-light-green bg-pale-green px-2 py-0.5 font-heading text-sm font-bold tracking-wide text-forest">
+                  <span className="rounded-md border border-border-subtle bg-surface-muted px-2 py-0.5 font-heading text-sm font-bold tracking-wide text-heading">
                     {review.rating}
                   </span>
                 </div>
 
                 <Quote
-                  className="h-6 w-6 shrink-0 text-muted-emerald/35"
+                  className="h-6 w-6 shrink-0 text-eyebrow/35"
                   aria-hidden="true"
                 />
               </div>
 
               {/* 2. Tên người dùng */}
-              <h3 className="mt-4 font-heading text-xl sm:text-2xl font-bold uppercase tracking-wide text-forest">
+              <h3 className="mt-4 font-heading text-xl sm:text-2xl font-bold uppercase tracking-wide text-heading">
                 {review.userName}
               </h3>
 
               {/* 3. Sân bóng */}
-              <p className="mt-1 flex items-center gap-1.5 font-body text-xs sm:text-sm font-semibold text-emerald">
+              <p className="mt-1 flex items-center gap-1.5 font-body text-xs sm:text-sm font-semibold text-accent">
                 <MapPin className="h-3.5 w-3.5 shrink-0" />
                 <span>{review.fieldName}</span>
               </p>
 
               {/* 4. Lời đánh giá (in nghiêng và đặt trong dấu ngoặc kép) */}
-              <p className="mt-4 border-t border-light-green/70 pt-4 font-body text-xs sm:text-sm italic text-ink-muted leading-relaxed">
+              <p className="mt-4 border-t border-border-subtle pt-4 font-body text-xs sm:text-sm italic text-ink-muted leading-relaxed">
                 "{review.comment}"
               </p>
             </article>

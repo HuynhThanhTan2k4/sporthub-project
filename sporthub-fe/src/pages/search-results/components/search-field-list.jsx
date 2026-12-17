@@ -72,11 +72,11 @@ export default function SearchFieldList({
   return (
     <div className="lg:col-span-9 flex flex-col lg:min-h-[580px]">
       {/* Thanh tiêu đề kết quả & Chip tiêu chí lọc + Sắp xếp */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-light-green bg-page px-4 py-3.5 sm:px-5 sm:py-4 shadow-[0_2px_8px_rgba(24,56,45,0.04)] sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+      <div className="flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface px-4 py-3.5 sm:px-5 sm:py-4 shadow-[0_2px_8px_rgba(24,56,45,0.04)] sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:min-h-[30px]">
           <p className="font-body text-sm text-ink-muted">
             {isLoading ? (
-              <span className="font-semibold text-emerald">
+              <span className="font-semibold text-accent">
                 Đang tải...
               </span>
             ) : error ? (
@@ -86,7 +86,7 @@ export default function SearchFieldList({
             ) : (
               <>
                 Tìm thấy{" "}
-                <span className="font-semibold text-emerald">
+                <span className="font-semibold text-accent">
                   {sortedFields.length} sân
                 </span>{" "}
                 phù hợp{filterChips.length > 0 ? ":" : ""}
@@ -100,7 +100,7 @@ export default function SearchFieldList({
               type="button"
               title="Bấm để bỏ lọc"
               onClick={() => onRemoveFilter && onRemoveFilter(chip.type, chip.value)}
-              className="inline-flex items-center rounded-lg border border-light-green bg-pale-green px-2.5 py-1 font-body text-xs font-semibold text-forest hover:border-red-300 hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
+              className="inline-flex items-center rounded-lg border border-border-subtle bg-surface-muted px-2.5 py-1 font-body text-xs font-semibold text-heading hover:border-rose-400 hover:bg-rose-500/12 hover:text-rose-600 dark:hover:text-rose-300 transition-colors cursor-pointer"
             >
               {chip.label}
             </button>
@@ -109,7 +109,7 @@ export default function SearchFieldList({
 
         <div
           ref={sortRef}
-          className="relative shrink-0 border-t border-light-green/60 pt-2.5 sm:border-0 sm:pt-0 whitespace-nowrap"
+          className="relative shrink-0 border-t border-border-subtle pt-2.5 sm:border-0 sm:pt-0 whitespace-nowrap"
         >
           <button
             type="button"
@@ -117,28 +117,28 @@ export default function SearchFieldList({
             onClick={() => setIsSortOpen((prev) => !prev)}
             className={`inline-flex w-full sm:w-auto items-center justify-between sm:justify-start gap-2 rounded-xl border px-3 py-1.5 font-body text-xs transition-colors cursor-pointer ${
               selectedSortOption
-                ? "font-semibold text-forest"
+                ? "font-semibold text-heading"
                 : "font-medium text-ink-muted"
             } ${
               isSortOpen
-                ? "border-emerald bg-white ring-2 ring-emerald/15"
-                : "border-light-green bg-white hover:border-emerald"
+                ? "border-accent bg-surface ring-2 ring-accent/20"
+                : "border-border-subtle bg-surface hover:border-accent"
             }`}
           >
             <span className="inline-flex items-center gap-1.5">
-              <ArrowUpDown size={14} className="text-emerald shrink-0" />
+              <ArrowUpDown size={14} className="text-accent shrink-0" />
               <span>{selectedSortOption ? selectedSortOption.label : "Sắp xếp"}</span>
             </span>
             <ChevronDown
               size={14}
               className={`text-ink-muted transition-transform duration-150 ${
-                isSortOpen ? "rotate-180 text-emerald" : ""
+                isSortOpen ? "rotate-180 text-accent" : ""
               }`}
             />
           </button>
 
           {isSortOpen && (
-            <div className="absolute right-0 top-[calc(100%+6px)] z-30 min-w-[170px] rounded-xl border border-light-green bg-white p-1.5 shadow-xl">
+            <div className="absolute right-0 top-[calc(100%+6px)] z-30 min-w-[170px] rounded-xl border border-border-subtle bg-surface-elevated p-1.5 shadow-xl">
               {SORT_OPTIONS.map((option) => {
                 const isSelected = option.value === sortBy;
                 return (
@@ -152,7 +152,7 @@ export default function SearchFieldList({
                     className={`flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-left font-body text-xs transition-colors cursor-pointer ${
                       isSelected
                         ? "bg-emerald text-white font-semibold"
-                        : "text-ink hover:bg-pale-green hover:text-forest font-medium"
+                        : "text-ink hover:bg-surface-muted hover:text-heading font-medium"
                     }`}
                   >
                     <span>{option.label}</span>
@@ -176,14 +176,14 @@ export default function SearchFieldList({
 
       {/* Trạng thái lỗi */}
       {!isLoading && error && (
-        <div className="mt-6 rounded-2xl border border-red-200 bg-white p-6 text-center font-body text-sm text-red-600">
+        <div className="mt-6 rounded-2xl border border-rose-500/25 bg-surface p-6 text-center font-body text-sm text-rose-600 dark:text-rose-400">
           {error}
         </div>
       )}
 
       {/* Trạng thái không có sân phù hợp */}
       {!isLoading && !error && sortedFields.length === 0 && (
-        <div className="mt-6 rounded-2xl border border-light-green bg-white p-8 text-center font-body text-sm text-ink-muted">
+        <div className="mt-6 rounded-2xl border border-border-subtle bg-surface p-8 text-center font-body text-sm text-ink-muted">
           Không tìm thấy cụm sân nào phù hợp với điều kiện hiện tại. Bạn thử xóa bớt bộ lọc hoặc tìm từ khóa khác nhé.
         </div>
       )}

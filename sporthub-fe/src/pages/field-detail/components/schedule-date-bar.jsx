@@ -29,15 +29,15 @@ export default function ScheduleDateBar({ selectedDate, onSelectDate }) {
   };
 
   return (
-    <div className="rounded-2xl border border-light-green bg-white px-4 py-3 sm:px-5 sm:py-3.5 shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
+    <div className="rounded-2xl border border-border-subtle bg-surface px-4 py-3 sm:px-5 sm:py-3.5 shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         {/* 1. Cụm trái: Tiêu đề gọn + ngày đang chọn + thời lượng 90p/ca */}
         <div className="flex items-center gap-3 shrink-0">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-light-green bg-pale-green text-emerald">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-surface-muted text-accent">
             <Calendar size={18} />
           </span>
           <div className="min-w-0">
-            <h2 className="font-heading text-xl font-bold uppercase tracking-wide text-forest leading-tight">
+            <h2 className="font-heading text-xl font-bold uppercase tracking-wide text-heading leading-tight">
               Lịch đặt sân
             </h2>
             <p className="mt-0.5 flex items-center gap-2 font-body text-xs font-medium text-ink-muted">
@@ -53,7 +53,7 @@ export default function ScheduleDateBar({ selectedDate, onSelectDate }) {
 
         {/* 2. Cụm phải: Khay Segmented 7 ngày nhanh + vạch ngăn + nút Lịch */}
         <div ref={calendarRef} className="relative min-w-0">
-          <div className="flex items-stretch gap-1 overflow-x-auto rounded-xl border border-light-green bg-pale-green/75 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex items-stretch gap-1 overflow-x-auto rounded-xl border border-border-subtle bg-surface-muted/75 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {quickDates.map((dateStr) => {
               const [, month, day] = dateStr.split("-");
               const isActive = dateStr === selectedDate;
@@ -66,7 +66,7 @@ export default function ScheduleDateBar({ selectedDate, onSelectDate }) {
                   className={`flex min-w-[68px] sm:min-w-[72px] shrink-0 flex-col items-center justify-center rounded-lg px-2 py-1.5 transition-all cursor-pointer ${
                     isActive
                       ? "bg-emerald text-white shadow-xs"
-                      : "text-ink hover:bg-light-green/70 hover:text-forest"
+                      : "text-ink hover:bg-border-subtle/40 hover:text-heading"
                   }`}
                 >
                   <span
@@ -85,7 +85,7 @@ export default function ScheduleDateBar({ selectedDate, onSelectDate }) {
 
             <span
               aria-hidden="true"
-              className="my-1.5 w-px shrink-0 bg-light-green"
+              className="my-1.5 w-px shrink-0 bg-border-subtle"
             />
 
             <button
@@ -96,13 +96,13 @@ export default function ScheduleDateBar({ selectedDate, onSelectDate }) {
                 isCustomDateSelected
                   ? "bg-emerald text-white shadow-xs"
                   : isCalendarOpen
-                    ? "bg-light-green/80 text-forest ring-1 ring-emerald/30"
-                    : "text-forest hover:bg-light-green/70"
+                    ? "bg-border-subtle/60 text-heading ring-1 ring-accent/30"
+                    : "text-heading hover:bg-border-subtle/40"
               }`}
             >
               <Calendar
                 size={14}
-                className={isCustomDateSelected ? "text-champagne" : "text-emerald"}
+                className={isCustomDateSelected ? "text-champagne" : "text-accent"}
               />
               <span className="font-body text-xs font-bold leading-tight">
                 {isCustomDateSelected
@@ -114,7 +114,7 @@ export default function ScheduleDateBar({ selectedDate, onSelectDate }) {
 
           {/* Popover lịch tháng dùng chung */}
           {isCalendarOpen && (
-            <div className="absolute right-0 top-[calc(100%+8px)] z-40 w-72 rounded-xl border border-light-green bg-white p-3.5 shadow-2xl font-body">
+            <div className="absolute right-0 top-[calc(100%+8px)] z-40 w-72 rounded-xl border border-border-subtle bg-surface-elevated p-3.5 shadow-2xl font-body">
               <CalendarPicker value={selectedDate} onChange={handleChooseDate} />
             </div>
           )}

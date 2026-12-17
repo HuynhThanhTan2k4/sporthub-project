@@ -12,9 +12,11 @@ SportHub là nền tảng đặt sân bóng đá trực tuyến tại TP.HCM, k�
 
 ```text
 sporthub-project/
+├── DESIGN.md               # Hợp đồng Design Tokens & Visual Identity chuẩn hóa
 ├── docs/
 │   ├── 01_CURRENT_ARCHITECTURE.md
-│   └── 02_TARGET_ARCHITECTURE_AND_PLAN.md
+│   ├── 02_TARGET_ARCHITECTURE_AND_PLAN.md
+│   └── 03_DESIGN_SYSTEM_AND_STYLE_GUIDE.md
 ├── sporthub-be/
 │   ├── src/main/java/com/sporthub/
 │   │   ├── admin/          # Dashboard KPIs, Owner/Admin CRUD, CSV Export
@@ -74,7 +76,7 @@ Backend mặc định chạy tại `http://localhost:8080`.
 ```powershell
 cd sporthub-fe
 npm install
-npm run dev
+npm.cmd run dev
 ```
 Frontend mặc định chạy tại `http://localhost:5173` (đã proxy `/api` và `/uploads` sang `http://localhost:8080`).
 

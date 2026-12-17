@@ -18,6 +18,19 @@ import {
   uploadFieldImage,
 } from "../../../services/management-api";
 import { FALLBACK_FIELD_IMAGE, handleFieldImageError } from "../../../utils/image-utils";
+import CustomSelect from "../../../components/ui/custom-select";
+import CustomCheckbox from "../../../components/ui/custom-checkbox";
+
+const FIELD_STATUS_OPTIONS = [
+  { value: "ACTIVE", label: "Đang hoạt động", dotClass: "bg-emerald-500" },
+  { value: "INACTIVE", label: "Tạm ngưng", dotClass: "bg-amber-500" },
+];
+
+const PITCH_TYPE_OPTIONS = [
+  { value: "Sân 5", label: "Sân 5" },
+  { value: "Sân 7", label: "Sân 7" },
+  { value: "Sân 11", label: "Sân 11" },
+];
 
 const EMPTY_FIELD = {
   name: "",
@@ -186,23 +199,23 @@ export default function FieldWorkbenchModal({ fieldId, mode = "admin", onClose, 
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-emerald-100 flex items-center justify-between bg-[#f8fbf9]">
-          <h2 className="text-lg font-bold text-[#0f291e]">
+    <div className="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+      <div className="bg-surface-elevated border border-border-subtle rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-border-subtle flex items-center justify-between bg-surface-muted/70">
+          <h2 className="font-heading text-xl font-bold uppercase tracking-wide text-heading">
             {isEdit ? `Cấu hình sân: ${form.name || `#${fieldId}`}` : "Thêm cụm sân mới"}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-gray-500 hover:bg-emerald-50 cursor-pointer"
+            className="p-1.5 rounded-lg text-ink-muted hover:bg-surface-muted hover:text-heading cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {isEdit && (
-          <div className="px-6 pt-3 border-b border-emerald-100 flex gap-2 bg-white">
+          <div className="px-6 pt-3 border-b border-border-subtle flex gap-2 bg-surface">
             {[
               { key: "info", label: "Thông tin & Ảnh" },
               { key: "subfields", label: `Sân con (${subFields.length})` },
@@ -214,8 +227,8 @@ export default function FieldWorkbenchModal({ fieldId, mode = "admin", onClose, 
                 onClick={() => setTab(item.key)}
                 className={`px-4 py-2 text-xs font-bold border-b-2 transition cursor-pointer ${
                   tab === item.key
-                    ? "border-[#0f4c3a] text-[#0f4c3a]"
-                    : "border-transparent text-gray-500 hover:text-[#0f291e]"
+                    ? "border-accent text-accent"
+                    : "border-transparent text-ink-muted hover:text-heading"
                 }`}
               >
                 {item.label}
@@ -227,10 +240,10 @@ export default function FieldWorkbenchModal({ fieldId, mode = "admin", onClose, 
         <div className="p-6 overflow-y-auto flex-1 space-y-4">
           {feedback && (
             <div
-              className={`p-3 rounded-xl text-xs font-medium ${
+              className={`p-3 rounded-xl text-xs font-medium border ${
                 feedback.type === "success"
-                  ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                  : "bg-rose-50 text-rose-700 border border-rose-200"
+                  ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
+                  : "bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25"
               }`}
             >
               {feedback.text}
@@ -238,7 +251,7 @@ export default function FieldWorkbenchModal({ fieldId, mode = "admin", onClose, 
           )}
 
           {loading ? (
-            <p className="text-sm text-[#4a6357] py-8 text-center">Đang tải dữ liệu sân...</p>
+            <p className="text-sm text-ink-muted py-8 text-center">Đang tải dữ liệu sân...</p>
           ) : tab === "info" ? (
             <form onSubmit={handleSaveField} className="space-y-4">
               <div className="flex flex-col sm:flex-row gap-4 items-start">
@@ -246,18 +259,18 @@ export default function FieldWorkbenchModal({ fieldId, mode = "admin", onClose, 
                   src={form.coverImage || FALLBACK_FIELD_IMAGE}
                   alt={form.name}
                   onError={handleFieldImageError}
-                  className="w-full sm:w-44 h-28 object-cover rounded-xl border border-emerald-100 bg-emerald-50"
+                  className="w-full sm:w-44 h-28 object-cover rounded-xl border border-border-subtle bg-surface-muted"
                 />
                 <div className="flex-1 space-y-2 w-full">
-                  <label className="block text-xs font-semibold text-[#1b3a2d]">URL Ảnh bìa hoặc Upload</label>
+                  <label className="block text-xs font-semibold text-heading">URL Ảnh bìa hoặc Upload</label>
                   <input
                     type="text"
                     value={form.coverImage}
                     onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-emerald-200 text-xs"
+                    className="w-full h-10 px-3 rounded-xl border border-border-subtle bg-surface text-xs text-ink"
                   />
-                  <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 cursor-pointer">
-                    <Upload className="w-3.5 h-3.5" />
+                  <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-muted border border-border-subtle text-heading text-xs font-semibold hover:border-accent cursor-pointer">
+                    <Upload className="w-3.5 h-3.5 text-accent" />
                     {uploading ? "Đang tải lên..." : "Tải ảnh từ máy"}
                     <input type="file" accept="image/*" onChange={handleUpload} className="hidden" />
                   </label>
@@ -266,90 +279,89 @@ export default function FieldWorkbenchModal({ fieldId, mode = "admin", onClose, 
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#1b3a2d] mb-1">Tên cụm sân *</label>
+                  <label className="block text-xs font-semibold text-heading mb-1">Tên cụm sân *</label>
                   <input
                     type="text"
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm"
+                    className="w-full h-10 px-3 rounded-xl border border-border-subtle bg-surface text-sm text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1b3a2d] mb-1">Số điện thoại liên hệ *</label>
+                  <label className="block text-xs font-semibold text-heading mb-1">Số điện thoại liên hệ *</label>
                   <input
                     type="text"
                     required
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm"
+                    className="w-full h-10 px-3 rounded-xl border border-border-subtle bg-surface text-sm text-ink"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#1b3a2d] mb-1">Địa chỉ *</label>
+                  <label className="block text-xs font-semibold text-heading mb-1">Địa chỉ *</label>
                   <input
                     type="text"
                     required
                     value={form.streetAddress}
                     onChange={(e) => setForm({ ...form, streetAddress: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm"
+                    className="w-full h-10 px-3 rounded-xl border border-border-subtle bg-surface text-sm text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1b3a2d] mb-1">Phường / Xã *</label>
+                  <label className="block text-xs font-semibold text-heading mb-1">Phường / Xã *</label>
                   <input
                     type="text"
                     required
                     value={form.ward}
                     onChange={(e) => setForm({ ...form, ward: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm"
+                    className="w-full h-10 px-3 rounded-xl border border-border-subtle bg-surface text-sm text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1b3a2d] mb-1">Quận / Khu vực</label>
+                  <label className="block text-xs font-semibold text-heading mb-1">Quận / Khu vực</label>
                   <input
                     type="text"
                     value={form.legacyArea}
                     onChange={(e) => setForm({ ...form, legacyArea: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm"
+                    className="w-full h-10 px-3 rounded-xl border border-border-subtle bg-surface text-sm text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1b3a2d] mb-1">Thành phố</label>
+                  <label className="block text-xs font-semibold text-heading mb-1">Thành phố</label>
                   <input
                     type="text"
                     value={form.city}
                     onChange={(e) => setForm({ ...form, city: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm"
+                    className="w-full h-10 px-3 rounded-xl border border-border-subtle bg-surface text-sm text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1b3a2d] mb-1">Link Google Maps</label>
+                  <label className="block text-xs font-semibold text-heading mb-1">Link Google Maps</label>
                   <input
                     type="text"
                     value={form.googleMapsUrl}
                     onChange={(e) => setForm({ ...form, googleMapsUrl: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm"
+                    className="w-full h-10 px-3 rounded-xl border border-border-subtle bg-surface text-sm text-ink"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#1b3a2d] mb-1">Trạng thái</label>
-                  <select
+                  <label className="block text-xs font-semibold text-heading mb-1">Trạng thái</label>
+                  <CustomSelect
+                    ariaLabel="Trạng thái cụm sân"
                     value={form.status}
-                    onChange={(e) => setForm({ ...form, status: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm bg-white"
-                  >
-                    <option value="ACTIVE">Đang hoạt động</option>
-                    <option value="INACTIVE">Tạm ngưng</option>
-                  </select>
+                    onChange={(status) => setForm({ ...form, status })}
+                    options={FIELD_STATUS_OPTIONS}
+                    className="w-full"
+                  />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#1b3a2d] mb-1">Mô tả</label>
+                  <label className="block text-xs font-semibold text-heading mb-1">Mô tả</label>
                   <textarea
                     rows={3}
                     value={form.description}
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm"
+                    className="w-full px-3 py-2 rounded-xl border border-border-subtle bg-surface text-sm text-ink"
                   />
                 </div>
               </div>
@@ -358,14 +370,14 @@ export default function FieldWorkbenchModal({ fieldId, mode = "admin", onClose, 
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600 cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-border-subtle text-xs font-semibold text-ink-muted cursor-pointer"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 rounded-xl bg-[#0f4c3a] text-white text-xs font-semibold hover:bg-[#0b3b2d] cursor-pointer disabled:opacity-60"
+                  className="px-5 py-2 rounded-xl bg-emerald hover:bg-forest text-white text-xs font-semibold cursor-pointer disabled:opacity-60"
                 >
                   {saving ? "Đang lưu..." : isEdit ? "Lưu thay đổi" : "Tạo cụm sân"}
                 </button>
@@ -373,52 +385,54 @@ export default function FieldWorkbenchModal({ fieldId, mode = "admin", onClose, 
             </form>
           ) : tab === "subfields" ? (
             <div className="space-y-4">
-              <form onSubmit={handleAddSubField} className="flex flex-wrap gap-2 items-end bg-[#f8fbf9] p-3 rounded-xl border border-emerald-100">
+              <form
+                onSubmit={handleAddSubField}
+                className="flex flex-wrap gap-2 items-end bg-surface-muted/60 p-3 rounded-xl border border-border-subtle"
+              >
                 <div className="flex-1 min-w-[160px]">
-                  <label className="block text-[11px] font-semibold text-[#1b3a2d] mb-1">Tên sân con</label>
+                  <label className="block text-[11px] font-semibold text-heading mb-1">Tên sân con</label>
                   <input
                     type="text"
                     required
                     placeholder="VD: Sân 5C"
                     value={newSubName}
                     onChange={(e) => setNewSubName(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-emerald-200 text-xs"
+                    className="w-full h-9 px-3 rounded-lg border border-border-subtle bg-surface text-xs text-ink"
                   />
                 </div>
                 <div className="w-36">
-                  <label className="block text-[11px] font-semibold text-[#1b3a2d] mb-1">Loại sân</label>
-                  <select
+                  <label className="block text-[11px] font-semibold text-heading mb-1">Loại sân</label>
+                  <CustomSelect
+                    size="sm"
+                    ariaLabel="Loại sân con"
                     value={newSubType}
-                    onChange={(e) => setNewSubType(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-emerald-200 text-xs bg-white"
-                  >
-                    <option value="Sân 5">Sân 5</option>
-                    <option value="Sân 7">Sân 7</option>
-                    <option value="Sân 11">Sân 11</option>
-                  </select>
+                    onChange={setNewSubType}
+                    options={PITCH_TYPE_OPTIONS}
+                    minWidthClass="w-full"
+                  />
                 </div>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#0f4c3a] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  className="h-9 px-4 rounded-lg bg-emerald hover:bg-forest text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Thêm sân con
                 </button>
               </form>
 
-              <div className="divide-y divide-emerald-100 border border-emerald-100 rounded-xl overflow-hidden">
+              <div className="divide-y divide-border-subtle/60 border border-border-subtle rounded-xl overflow-hidden">
                 {subFields.map((sub) => (
-                  <div key={sub.id} className="px-4 py-3 flex items-center justify-between text-sm bg-white">
+                  <div key={sub.id} className="px-4 py-3 flex items-center justify-between text-sm bg-surface">
                     <div>
-                      <span className="font-semibold text-[#0f291e]">{sub.name}</span>
-                      <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                      <span className="font-semibold text-heading">{sub.name}</span>
+                      <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-surface-muted border border-border-subtle text-accent">
                         {sub.fieldType}
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleDeleteSubField(sub.id)}
-                      className="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg cursor-pointer"
+                      className="text-rose-600 dark:text-rose-400 hover:bg-rose-500/12 p-1.5 rounded-lg cursor-pointer"
                       aria-label={`Xóa ${sub.name}`}
                     >
                       <Trash2 className="w-4 h-4" />
@@ -429,83 +443,84 @@ export default function FieldWorkbenchModal({ fieldId, mode = "admin", onClose, 
             </div>
           ) : (
             <div className="space-y-4">
-              <form onSubmit={handleAddPricingRule} className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end bg-[#f8fbf9] p-3 rounded-xl border border-emerald-100">
+              <form
+                onSubmit={handleAddPricingRule}
+                className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end bg-surface-muted/60 p-3 rounded-xl border border-border-subtle"
+              >
                 <div>
-                  <label className="block text-[11px] font-semibold mb-1">Loại sân</label>
-                  <select
+                  <label className="block text-[11px] font-semibold text-heading mb-1">Loại sân</label>
+                  <CustomSelect
+                    size="sm"
+                    ariaLabel="Loại sân áp dụng giá"
                     value={newRule.fieldType}
-                    onChange={(e) => setNewRule({ ...newRule, fieldType: e.target.value })}
-                    className="w-full px-2 py-2 rounded-lg border border-emerald-200 text-xs bg-white"
-                  >
-                    <option value="Sân 5">Sân 5</option>
-                    <option value="Sân 7">Sân 7</option>
-                    <option value="Sân 11">Sân 11</option>
-                  </select>
+                    onChange={(fieldType) => setNewRule({ ...newRule, fieldType })}
+                    options={PITCH_TYPE_OPTIONS}
+                    minWidthClass="w-full"
+                  />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold mb-1">Bắt đầu</label>
+                  <label className="block text-[11px] font-semibold text-heading mb-1">Bắt đầu</label>
                   <input
                     type="text"
                     value={newRule.startTime}
                     onChange={(e) => setNewRule({ ...newRule, startTime: e.target.value })}
-                    className="w-full px-2 py-2 rounded-lg border border-emerald-200 text-xs"
+                    className="w-full h-9 px-2 rounded-lg border border-border-subtle bg-surface text-xs text-ink font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold mb-1">Kết thúc</label>
+                  <label className="block text-[11px] font-semibold text-heading mb-1">Kết thúc</label>
                   <input
                     type="text"
                     value={newRule.endTime}
                     onChange={(e) => setNewRule({ ...newRule, endTime: e.target.value })}
-                    className="w-full px-2 py-2 rounded-lg border border-emerald-200 text-xs"
+                    className="w-full h-9 px-2 rounded-lg border border-border-subtle bg-surface text-xs text-ink font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold mb-1">Giá (VNĐ)</label>
+                  <label className="block text-[11px] font-semibold text-heading mb-1">Giá (VNĐ)</label>
                   <input
                     type="number"
                     min={0}
                     step={10000}
                     value={newRule.price}
                     onChange={(e) => setNewRule({ ...newRule, price: e.target.value })}
-                    className="w-full px-2 py-2 rounded-lg border border-emerald-200 text-xs"
+                    className="w-full h-9 px-2 rounded-lg border border-border-subtle bg-surface text-xs text-ink tabular-nums"
                   />
                 </div>
-                <label className="flex items-center gap-1.5 text-xs font-medium py-2 cursor-pointer">
-                  <input
-                    type="checkbox"
+                <div className="py-2">
+                  <CustomCheckbox
+                    label="Giờ vàng"
                     checked={newRule.isPeakHour}
-                    onChange={(e) =>
+                    onChange={(checked) =>
                       setNewRule({
                         ...newRule,
-                        isPeakHour: e.target.checked,
-                        allowPayLater: e.target.checked ? false : newRule.allowPayLater,
+                        isPeakHour: checked,
+                        allowPayLater: checked ? false : newRule.allowPayLater,
                       })
                     }
                   />
-                  Giờ vàng
-                </label>
+                </div>
                 <button
                   type="submit"
-                  className="px-3 py-2 rounded-lg bg-[#0f4c3a] text-white text-xs font-semibold cursor-pointer"
+                  className="h-9 px-3 rounded-lg bg-emerald hover:bg-forest text-white text-xs font-semibold cursor-pointer"
                 >
                   + Thêm giá
                 </button>
               </form>
 
-              <div className="divide-y divide-emerald-100 border border-emerald-100 rounded-xl overflow-hidden">
+              <div className="divide-y divide-border-subtle/60 border border-border-subtle rounded-xl overflow-hidden">
                 {pricingRules.map((rule) => (
-                  <div key={rule.id} className="px-4 py-3 flex items-center justify-between text-xs bg-white">
+                  <div key={rule.id} className="px-4 py-3 flex items-center justify-between text-xs bg-surface">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-[#0f291e]">{rule.fieldType}</span>
-                      <span className="font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">
+                      <span className="font-bold text-heading">{rule.fieldType}</span>
+                      <span className="font-mono text-accent bg-surface-muted border border-border-subtle px-2 py-0.5 rounded">
                         {rule.startTime} - {rule.endTime}
                       </span>
-                      <span className="font-bold text-[#0f4c3a]">
+                      <span className="font-bold text-accent tabular-nums">
                         {new Intl.NumberFormat("vi-VN").format(Number(rule.price || 0))}đ
                       </span>
                       {rule.isPeakHour && (
-                        <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold">
+                        <span className="px-2 py-0.5 rounded-full bg-amber-500/12 border border-amber-500/25 text-amber-700 dark:text-champagne font-semibold">
                           Giờ vàng (Cọc trước)
                         </span>
                       )}
@@ -513,7 +528,7 @@ export default function FieldWorkbenchModal({ fieldId, mode = "admin", onClose, 
                     <button
                       type="button"
                       onClick={() => handleDeletePricingRule(rule.id)}
-                      className="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg cursor-pointer"
+                      className="text-rose-600 dark:text-rose-400 hover:bg-rose-500/12 p-1.5 rounded-lg cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

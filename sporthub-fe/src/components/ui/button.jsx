@@ -4,10 +4,10 @@ import { Link } from "react-router-dom";
 const VARIANT_CLASS = {
   primary: "bg-emerald text-white hover:bg-forest",
   secondary:
-    "border border-light-green bg-white text-ink-muted hover:border-emerald hover:text-forest",
+    "border border-border-subtle bg-surface text-ink-muted hover:border-accent hover:text-heading",
   danger: "bg-red-600 text-white hover:bg-red-700",
   dangerOutline:
-    "border border-light-green bg-white text-ink-muted hover:border-red-300 hover:text-red-600",
+    "border border-border-subtle bg-surface text-ink-muted hover:border-red-400 hover:text-red-500",
   gold: "border border-champagne bg-champagne text-forest hover:border-gold hover:bg-gold",
   darkOutline: "border border-white/25 bg-white/10 text-white hover:bg-white/20",
 };

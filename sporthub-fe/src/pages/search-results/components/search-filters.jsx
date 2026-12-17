@@ -19,20 +19,20 @@ function FilterCheckboxOption({ label, checked, onChange, count }) {
           className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-md border transition-colors ${
             checked
               ? "border-emerald bg-emerald text-white"
-              : "border-soft-green bg-white"
+              : "border-border-subtle bg-surface"
           }`}
         >
           {checked && <Check size={12} strokeWidth={3} />}
         </span>
         <span
-          className={`truncate ${checked ? "font-semibold text-forest" : ""}`}
+          className={`truncate ${checked ? "font-semibold text-heading" : ""}`}
           title={label}
         >
           {label}
         </span>
       </span>
       {count !== undefined && (
-        <span className="shrink-0 rounded-md bg-pale-green px-2 py-0.5 font-body text-xs font-medium text-ink-muted">
+        <span className="shrink-0 rounded-md bg-surface-muted px-2 py-0.5 font-body text-xs font-medium text-ink-muted">
           {count}
         </span>
       )}
@@ -58,10 +58,10 @@ function FilterContent({
   );
 
   return (
-    <div className="divide-y divide-light-green/70">
+    <div className="divide-y divide-border-subtle">
       {/* Nhóm 1: Loại sân bóng */}
       <div className="py-4 first:pt-0">
-        <h3 className="font-heading text-sm font-bold uppercase tracking-wider text-forest">
+        <h3 className="font-heading text-sm font-bold uppercase tracking-wider text-heading">
           Loại sân bóng
         </h3>
         <div className="mt-3 space-y-2.5">
@@ -78,7 +78,7 @@ function FilterContent({
 
       {/* Nhóm 2: Phường / Khu vực (Tìm theo phường hoặc quận cũ, cuộn cố định) */}
       <div className="pt-4">
-        <h3 className="font-heading text-sm font-bold uppercase tracking-wider text-forest">
+        <h3 className="font-heading text-sm font-bold uppercase tracking-wider text-heading">
           Phường / Khu vực
         </h3>
 
@@ -93,14 +93,14 @@ function FilterContent({
             onChange={(e) => onChangeWardKeyword(e.target.value)}
             placeholder="Tìm phường hoặc quận cũ..."
             aria-label="Tìm nhanh phường hoặc quận cũ"
-            className="h-9 w-full rounded-xl border border-light-green bg-white pl-8 pr-8 font-body text-xs text-ink placeholder:text-ink-muted outline-none transition-colors focus:border-emerald"
+            className="h-9 w-full rounded-xl border border-border-subtle bg-surface pl-8 pr-8 font-body text-xs text-ink placeholder:text-ink-muted outline-none transition-colors focus:border-accent"
           />
           {wardKeyword && (
             <button
               type="button"
               aria-label="Xóa từ khóa lọc phường"
               onClick={() => onChangeWardKeyword("")}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-ink-muted hover:bg-pale-green hover:text-forest cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-ink-muted hover:bg-surface-muted hover:text-heading cursor-pointer"
             >
               <X size={13} />
             </button>
@@ -181,10 +181,10 @@ export default function SearchFilters({
 
   return (
     <>
-      <details className="group lg:hidden rounded-2xl border border-light-green bg-page shadow-[0_2px_8px_rgba(24,56,45,0.04)] overflow-hidden">
+      <details className="group lg:hidden rounded-2xl border border-border-subtle bg-surface shadow-[0_2px_8px_rgba(24,56,45,0.04)] overflow-hidden">
         <summary className="flex list-none items-center justify-between px-4 py-3.5 cursor-pointer select-none">
-          <div className="flex items-center gap-2 text-forest">
-            <SlidersHorizontal size={17} className="text-emerald" />
+          <div className="flex items-center gap-2 text-heading">
+            <SlidersHorizontal size={17} className="text-accent" />
             <span className="font-heading text-lg font-bold uppercase tracking-wide">
               Bộ lọc tìm kiếm
             </span>
@@ -195,7 +195,7 @@ export default function SearchFilters({
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 font-body text-xs font-semibold text-emerald">
+          <div className="flex items-center gap-1.5 font-body text-xs font-semibold text-accent">
             <span className="group-open:hidden">Mở bộ lọc</span>
             <span className="hidden group-open:inline">Thu gọn</span>
             <ChevronDown
@@ -205,14 +205,14 @@ export default function SearchFilters({
           </div>
         </summary>
 
-        <div className="border-t border-light-green px-4 pb-5 pt-4">
+        <div className="border-t border-border-subtle px-4 pb-5 pt-4">
           <FilterContent {...filterContentProps} />
           {activeFilterCount > 0 && (
-            <div className="mt-4 flex items-center justify-between border-t border-light-green/70 pt-3">
+            <div className="mt-4 flex items-center justify-between border-t border-border-subtle pt-3">
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex items-center gap-1 font-body text-xs font-semibold text-ink-muted hover:text-forest cursor-pointer"
+                className="inline-flex items-center gap-1 font-body text-xs font-semibold text-ink-muted hover:text-heading cursor-pointer"
               >
                 <RotateCcw size={12} />
                 <span>Đặt lại mặc định</span>
@@ -224,11 +224,11 @@ export default function SearchFilters({
 
       <aside
         aria-label="Bộ lọc tìm kiếm sân"
-        className="hidden lg:block lg:col-span-3 lg:sticky lg:top-24 rounded-2xl border border-light-green bg-page p-6 shadow-[0_2px_8px_rgba(24,56,45,0.04)]"
+        className="hidden lg:block lg:col-span-3 lg:sticky lg:top-24 rounded-2xl border border-border-subtle bg-surface p-6 shadow-[0_2px_8px_rgba(24,56,45,0.04)]"
       >
-        <div className="mb-4 flex items-center justify-between border-b border-light-green pb-4">
-          <div className="flex items-center gap-2 text-forest">
-            <SlidersHorizontal size={18} className="text-emerald" />
+        <div className="mb-4 flex items-center justify-between border-b border-border-subtle pb-4">
+          <div className="flex items-center gap-2 text-heading">
+            <SlidersHorizontal size={18} className="text-accent" />
             <h2 className="font-heading text-xl font-bold uppercase tracking-wide">
               Bộ lọc tìm kiếm
             </h2>
@@ -237,7 +237,7 @@ export default function SearchFilters({
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1 font-body text-xs font-semibold text-emerald hover:text-forest cursor-pointer"
+              className="inline-flex items-center gap-1 font-body text-xs font-semibold text-accent hover:text-heading cursor-pointer"
             >
               <RotateCcw size={12} />
               <span>Đặt lại</span>

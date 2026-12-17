@@ -84,10 +84,10 @@ export default function OwnerPortalPage({ section = "overview" }) {
     <div className="space-y-6">
       {feedback && (
         <div
-          className={`p-3 rounded-xl text-xs font-medium ${
+          className={`p-3 rounded-xl text-xs font-medium border ${
             feedback.type === "success"
-              ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-              : "bg-rose-50 text-rose-700 border border-rose-200"
+              ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
+              : "bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25"
           }`}
         >
           {feedback.text}
@@ -96,33 +96,35 @@ export default function OwnerPortalPage({ section = "overview" }) {
 
       {section === "overview" && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-white rounded-2xl border border-emerald-100 p-5 shadow-xs space-y-1">
-            <div className="flex items-center justify-between text-xs font-semibold text-[#4a6357]">
+          <div className="bg-surface rounded-2xl border border-border-subtle border-t-4 border-t-emerald p-5 sm:p-6 shadow-xs space-y-2">
+            <div className="flex items-center justify-between text-xs font-semibold text-ink-muted">
               <span>Doanh thu cụm sân</span>
-              <DollarSign className="w-4 h-4 text-emerald-700" />
+              <DollarSign className="w-4 h-4 text-accent" />
             </div>
-            <p className="text-2xl font-extrabold text-[#0f291e]">
+            <p className="font-heading text-3xl font-bold text-heading tabular-nums leading-none">
               {formatMoney(kpis.totalConfirmedRevenue)}
             </p>
-            <p className="text-xs text-[#4a6357]">Đã thu: {formatMoney(kpis.totalCollectedRevenue)}</p>
+            <p className="text-xs text-ink-muted">Đã thu: {formatMoney(kpis.totalCollectedRevenue)}</p>
           </div>
-          <div className="bg-white rounded-2xl border border-emerald-100 p-5 shadow-xs space-y-1">
-            <div className="flex items-center justify-between text-xs font-semibold text-[#4a6357]">
+          <div className="bg-surface rounded-2xl border border-border-subtle border-t-4 border-t-gold p-5 sm:p-6 shadow-xs space-y-2">
+            <div className="flex items-center justify-between text-xs font-semibold text-ink-muted">
               <span>Đơn đã xác nhận</span>
-              <CalendarCheck2 className="w-4 h-4 text-amber-600" />
+              <CalendarCheck2 className="w-4 h-4 text-gold" />
             </div>
-            <p className="text-2xl font-extrabold text-[#0f291e]">
+            <p className="font-heading text-3xl font-bold text-heading tabular-nums leading-none">
               {kpis.confirmedBookingsCount ?? 0}
             </p>
-            <p className="text-xs text-[#4a6357]">Chờ thanh toán: {kpis.pendingBookingsCount ?? 0}</p>
+            <p className="text-xs text-ink-muted">Chờ thanh toán: {kpis.pendingBookingsCount ?? 0}</p>
           </div>
-          <div className="bg-white rounded-2xl border border-emerald-100 p-5 shadow-xs space-y-1">
-            <div className="flex items-center justify-between text-xs font-semibold text-[#4a6357]">
+          <div className="bg-surface rounded-2xl border border-border-subtle border-t-4 border-t-forest p-5 sm:p-6 shadow-xs space-y-2">
+            <div className="flex items-center justify-between text-xs font-semibold text-ink-muted">
               <span>Cụm sân của tôi</span>
-              <Building2 className="w-4 h-4 text-teal-700" />
+              <Building2 className="w-4 h-4 text-accent" />
             </div>
-            <p className="text-2xl font-extrabold text-[#0f291e]">{fields.length}</p>
-            <p className="text-xs text-[#4a6357]">Quản lý sân con & khung giá 90p</p>
+            <p className="font-heading text-3xl font-bold text-heading tabular-nums leading-none">
+              {fields.length}
+            </p>
+            <p className="text-xs text-ink-muted">Quản lý sân con & khung giá 90p</p>
           </div>
         </div>
       )}
@@ -130,11 +132,13 @@ export default function OwnerPortalPage({ section = "overview" }) {
       {(section === "overview" || section === "fields") && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-[#0f291e]">Cụm sân thuộc quyền quản lý</h2>
+            <h2 className="font-heading text-xl font-bold uppercase tracking-wide text-heading">
+              Cụm sân thuộc quyền quản lý
+            </h2>
             <button
               type="button"
               onClick={() => setModalFieldId(null)}
-              className="px-4 py-2 rounded-xl bg-[#0f4c3a] text-white text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-[#0b3b2d] cursor-pointer"
+              className="h-10 px-4 rounded-xl bg-emerald hover:bg-forest text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Plus className="w-4 h-4" />
               Thêm cụm sân
@@ -145,27 +149,29 @@ export default function OwnerPortalPage({ section = "overview" }) {
             {fields.map((f) => (
               <div
                 key={f.id}
-                className="bg-white rounded-2xl border border-emerald-100 p-4 flex gap-4 items-center shadow-xs"
+                className="bg-surface rounded-2xl border border-border-subtle p-4 flex gap-4 items-center shadow-xs hover:border-accent/60 transition-colors"
               >
                 <img
                   src={f.coverImage || FALLBACK_FIELD_IMAGE}
                   alt={f.name}
                   onError={handleFieldImageError}
-                  className="w-24 h-20 rounded-xl object-cover bg-emerald-50 shrink-0"
+                  className="w-24 h-20 rounded-xl object-cover bg-surface-muted shrink-0"
                 />
                 <div className="flex-1 min-w-0 space-y-1">
-                  <h3 className="font-bold text-sm text-[#0f291e] truncate">{f.name}</h3>
-                  <p className="text-xs text-[#4a6357] truncate">{f.fullAddress || f.streetAddress}</p>
-                  <p className="text-xs font-semibold text-[#0f4c3a]">
+                  <h3 className="font-heading text-lg font-bold uppercase text-heading truncate">
+                    {f.name}
+                  </h3>
+                  <p className="text-xs text-ink-muted truncate">{f.fullAddress || f.streetAddress}</p>
+                  <p className="text-xs font-semibold text-accent">
                     {f.subFieldsCount ?? 0} sân con • {f.pricingRulesCount ?? 0} khung giá
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setModalFieldId(f.id)}
-                  className="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                  className="px-3 py-2 rounded-xl bg-surface-muted border border-border-subtle text-heading text-xs font-semibold hover:border-accent inline-flex items-center gap-1 shrink-0 cursor-pointer"
                 >
-                  <Settings2 className="w-3.5 h-3.5" />
+                  <Settings2 className="w-3.5 h-3.5 text-accent" />
                   Cấu hình
                 </button>
               </div>
@@ -176,7 +182,9 @@ export default function OwnerPortalPage({ section = "overview" }) {
 
       {(section === "overview" || section === "bookings") && (
         <div className="space-y-3">
-          <h2 className="text-sm font-bold text-[#0f291e]">Lịch đặt & Đối soát thanh toán</h2>
+          <h2 className="font-heading text-xl font-bold uppercase tracking-wide text-heading">
+            Lịch đặt & Đối soát thanh toán
+          </h2>
           <BookingsTablePanel
             bookings={bookings}
             loading={loading}

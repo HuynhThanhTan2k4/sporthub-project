@@ -75,7 +75,7 @@ export default function AuthModal({
 
       {/* 2. Hộp thoại chính */}
       <div
-        className={`relative z-10 my-auto w-full max-w-lg overflow-hidden rounded-3xl bg-pale-green shadow-[0_24px_60px_rgba(14,36,31,0.3)] transition-all duration-300 ease-out ${
+        className={`relative z-10 my-auto w-full max-w-lg overflow-hidden rounded-3xl bg-surface border border-border-subtle shadow-[0_24px_60px_rgba(14,36,31,0.3)] transition-all duration-300 ease-out ${
           isAnimating
             ? "opacity-100 scale-100 translate-y-0"
             : "opacity-0 scale-95 translate-y-3"
@@ -104,7 +104,7 @@ export default function AuthModal({
           >
             {isLoginMode ? "Đăng nhập tài khoản" : "Tạo tài khoản mới"}
           </h2>
-          <p className="mt-1 font-body text-xs sm:text-sm text-pale-green/90">
+          <p className="mt-1 font-body text-xs sm:text-sm text-light-green/90">
             {isLoginMode
               ? "Đăng nhập để đặt lịch sân nhanh và theo dõi trạng thái giữ chỗ."
               : "Tham gia cộng đồng đặt sân bóng đá trực tuyến tại TP.HCM."}

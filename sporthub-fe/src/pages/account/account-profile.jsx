@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { KeyRound, Save, UserCheck } from "lucide-react";
+import { KeyRound, Mail, Phone, Save, Shield, UserCheck } from "lucide-react";
 import { useAuth } from "../../hooks/use-auth";
 import { changeMyPassword, updateMyProfile } from "../../services/auth-api";
+import Breadcrumb from "../../components/ui/breadcrumb";
+import Button from "../../components/ui/button";
 
 export default function AccountProfilePage() {
   const { user, setUser } = useAuth();
@@ -57,94 +59,81 @@ export default function AccountProfilePage() {
     }
   };
 
+  const initials = (user?.fullName || user?.username || "SH")
+    .split(" ")
+    .filter(Boolean)
+    .slice(-2)
+    .map((p) => p[0]?.toUpperCase())
+    .join("");
+
   return (
-    <div className="min-h-[75vh] bg-[#f4f7f5] py-10 px-4">
-      <div className="max-w-4xl mx-auto space-y-6">
-        <div className="bg-white rounded-2xl border border-emerald-100 p-6 shadow-xs flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-[#0f4c3a] text-white flex items-center justify-center font-bold text-lg">
-            {(user?.fullName || user?.username || "SH").slice(0, 2).toUpperCase()}
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-[#0f291e]">Thông tin tài khoản</h1>
-            <p className="text-sm text-[#4a6357]">
-              Quản lý hồ sơ cá nhân và bảo mật cho tài khoản <span className="font-semibold">{user?.username}</span> ({user?.role})
-            </p>
-          </div>
+    <div className="min-h-[80vh] bg-page pb-16">
+      <section className="relative pt-28 pb-10 bg-linear-to-br from-forest to-emerald text-white shadow-[0_8px_24px_rgba(14,36,31,0.14)]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <Breadcrumb
+            items={[
+              { label: "Trang chủ", to: "/home" },
+              { label: "Thông tin tài khoản" },
+            ]}
+          />
+          <h1 className="mt-4 font-heading text-3xl sm:text-4xl font-bold uppercase tracking-wide text-white">
+            Thông tin tài khoản
+          </h1>
+          <p className="mt-1 font-body text-sm text-light-green">
+            Quản lý hồ sơ cá nhân, số điện thoại nhận sân và bảo mật tài khoản SportHub.
+          </p>
         </div>
+      </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <form onSubmit={handleSaveProfile} className="bg-white rounded-2xl border border-emerald-100 p-6 shadow-xs space-y-4">
-            <div className="flex items-center gap-2 text-[#0f291e] font-bold">
-              <UserCheck className="w-5 h-5 text-emerald-700" />
-              <h2>Hồ sơ cá nhân</h2>
-            </div>
-
-            {profileStatus && (
-              <div
-                className={`p-3 rounded-xl text-xs font-medium ${
-                  profileStatus.type === "success"
-                    ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                    : "bg-rose-50 text-rose-700 border border-rose-200"
-                }`}
-              >
-                {profileStatus.text}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        {/* Left 5 cols: Member Card + Password Card */}
+        <div className="lg:col-span-5 space-y-6">
+          <div className="bg-surface rounded-2xl border border-border-subtle p-6 shadow-xs space-y-4">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 rounded-2xl bg-emerald text-white flex items-center justify-center font-heading text-2xl font-bold shrink-0">
+                {initials || "SH"}
               </div>
-            )}
-
-            <div>
-              <label className="block text-xs font-semibold text-[#1b3a2d] mb-1">Họ và tên</label>
-              <input
-                type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                required
-                className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
-              />
+              <div className="min-w-0">
+                <h2 className="font-heading text-2xl font-bold uppercase tracking-wide text-heading truncate">
+                  {user?.fullName || user?.username}
+                </h2>
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                  <span className="font-mono font-semibold text-ink-muted">@{user?.username}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-surface-muted border border-border-subtle px-2.5 py-0.5 font-semibold text-accent">
+                    <Shield className="w-3 h-3" />
+                    {user?.role}
+                  </span>
+                </div>
+              </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-[#1b3a2d] mb-1">Số điện thoại</label>
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                required
-                className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
-              />
+            <div className="border-t border-border-subtle pt-4 space-y-2 text-xs text-ink-muted">
+              <p className="flex items-center gap-2">
+                <Phone className="w-3.5 h-3.5 text-accent" />
+                <span>{user?.phone || "Chưa cập nhật số điện thoại"}</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <Mail className="w-3.5 h-3.5 text-accent" />
+                <span>{user?.email || "Chưa cập nhật email"}</span>
+              </p>
             </div>
+          </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-[#1b3a2d] mb-1">Email</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={savingProfile}
-              className="w-full py-2.5 rounded-xl bg-[#0f4c3a] hover:bg-[#0b3b2d] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60"
-            >
-              <Save className="w-4 h-4" />
-              {savingProfile ? "Đang lưu..." : "Lưu thay đổi"}
-            </button>
-          </form>
-
-          <form onSubmit={handleChangePassword} className="bg-white rounded-2xl border border-emerald-100 p-6 shadow-xs space-y-4">
-            <div className="flex items-center gap-2 text-[#0f291e] font-bold">
-              <KeyRound className="w-5 h-5 text-emerald-700" />
+          <form
+            onSubmit={handleChangePassword}
+            className="bg-surface rounded-2xl border border-border-subtle p-6 sm:p-7 shadow-xs space-y-4"
+          >
+            <div className="flex items-center gap-2 font-heading text-xl font-bold uppercase tracking-wide text-heading">
+              <KeyRound className="w-5 h-5 text-accent" />
               <h2>Đổi mật khẩu</h2>
             </div>
 
             {passwordStatus && (
               <div
-                className={`p-3 rounded-xl text-xs font-medium ${
+                className={`p-3 rounded-xl text-xs font-medium border ${
                   passwordStatus.type === "success"
-                    ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                    : "bg-rose-50 text-rose-700 border border-rose-200"
+                    ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
+                    : "bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25"
                 }`}
               >
                 {passwordStatus.text}
@@ -152,48 +141,110 @@ export default function AccountProfilePage() {
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-[#1b3a2d] mb-1">Mật khẩu hiện tại</label>
+              <label className="block text-xs font-semibold text-heading mb-1.5">
+                Mật khẩu hiện tại
+              </label>
               <input
                 type="password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 required
-                className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
+                className="w-full h-11 px-3.5 rounded-xl border border-border-subtle bg-surface-muted/40 text-sm text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1b3a2d] mb-1">Mật khẩu mới</label>
+              <label className="block text-xs font-semibold text-heading mb-1.5">Mật khẩu mới</label>
               <input
                 type="password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 required
-                className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
+                className="w-full h-11 px-3.5 rounded-xl border border-border-subtle bg-surface-muted/40 text-sm text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1b3a2d] mb-1">Nhập lại mật khẩu mới</label>
+              <label className="block text-xs font-semibold text-heading mb-1.5">
+                Nhập lại mật khẩu mới
+              </label>
               <input
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
-                className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
+                className="w-full h-11 px-3.5 rounded-xl border border-border-subtle bg-surface-muted/40 text-sm text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={savingPassword}
-              className="w-full py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60"
-            >
+            <Button type="submit" size="lg" disabled={savingPassword} className="w-full">
               <KeyRound className="w-4 h-4" />
               {savingPassword ? "Đang cập nhật..." : "Cập nhật mật khẩu"}
-            </button>
+            </Button>
           </form>
         </div>
+
+        {/* Right 7 cols: Profile Form */}
+        <form
+          onSubmit={handleSaveProfile}
+          className="lg:col-span-7 bg-surface rounded-2xl border border-border-subtle p-6 sm:p-8 shadow-xs space-y-5"
+        >
+          <div className="flex items-center gap-2 font-heading text-2xl font-bold uppercase tracking-wide text-heading">
+            <UserCheck className="w-5 h-5 text-accent" />
+            <h2>Hồ sơ cá nhân</h2>
+          </div>
+
+          {profileStatus && (
+            <div
+              className={`p-3.5 rounded-xl text-xs font-medium border ${
+                profileStatus.type === "success"
+                  ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
+                  : "bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25"
+              }`}
+            >
+              {profileStatus.text}
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-semibold text-heading mb-1.5">Họ và tên</label>
+            <input
+              type="text"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              required
+              className="w-full h-11 px-3.5 rounded-xl border border-border-subtle bg-surface-muted/40 text-sm text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-heading mb-1.5">Số điện thoại</label>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              required
+              className="w-full h-11 px-3.5 rounded-xl border border-border-subtle bg-surface-muted/40 text-sm text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-heading mb-1.5">Email</label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full h-11 px-3.5 rounded-xl border border-border-subtle bg-surface-muted/40 text-sm text-ink focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+            />
+          </div>
+
+          <div className="pt-2">
+            <Button type="submit" size="lg" disabled={savingProfile} className="w-full sm:w-auto">
+              <Save className="w-4 h-4" />
+              {savingProfile ? "Đang lưu..." : "Lưu thay đổi"}
+            </Button>
+          </div>
+        </form>
       </div>
     </div>
   );

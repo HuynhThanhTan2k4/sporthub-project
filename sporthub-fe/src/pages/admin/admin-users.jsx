@@ -8,6 +8,36 @@ import {
   downloadAdminCsv,
   getAdminUsers,
 } from "../../services/management-api";
+import CustomSelect from "../../components/ui/custom-select";
+
+const ROLE_FILTER_OPTIONS = [
+  { value: "", label: "Tất cả vai trò" },
+  { value: "ADMIN", label: "ADMIN", dotClass: "bg-rose-500" },
+  { value: "STAFF", label: "STAFF", dotClass: "bg-amber-500" },
+  { value: "FIELD_OWNER", label: "FIELD_OWNER", dotClass: "bg-emerald-500" },
+  { value: "PLAYER", label: "PLAYER", dotClass: "bg-sky-500" },
+];
+
+const USER_STATUS_OPTIONS = [
+  { value: "", label: "Tất cả trạng thái" },
+  { value: "ACTIVE", label: "ACTIVE", dotClass: "bg-emerald-500" },
+  { value: "PENDING_APPROVAL", label: "PENDING_APPROVAL", dotClass: "bg-amber-500" },
+  { value: "LOCKED", label: "LOCKED", dotClass: "bg-rose-500" },
+];
+
+const USER_ROLE_OPTIONS = [
+  { value: "PLAYER", label: "PLAYER" },
+  { value: "FIELD_OWNER", label: "FIELD_OWNER" },
+  { value: "STAFF", label: "STAFF" },
+  { value: "ADMIN", label: "ADMIN" },
+];
+
+const CREATE_USER_ROLE_OPTIONS = [
+  { value: "FIELD_OWNER", label: "Chủ sân (FIELD_OWNER)" },
+  { value: "STAFF", label: "Nhân viên (STAFF)" },
+  { value: "PLAYER", label: "Người chơi (PLAYER)" },
+  { value: "ADMIN", label: "Quản trị viên (ADMIN)" },
+];
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState([]);
@@ -100,58 +130,51 @@ export default function AdminUsersPage() {
     <div className="space-y-4">
       {feedback && (
         <div
-          className={`p-3 rounded-xl text-xs font-medium ${
+          className={`p-3 rounded-xl text-xs font-medium border ${
             feedback.type === "success"
-              ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-              : "bg-rose-50 text-rose-700 border border-rose-200"
+              ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
+              : "bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25"
           }`}
         >
           {feedback.text}
         </div>
       )}
 
-      <div className="bg-white rounded-2xl border border-emerald-100 p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+      <div className="bg-surface rounded-2xl border border-border-subtle p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
           <div className="relative flex-1 min-w-[180px] max-w-xs">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Tìm tên, SĐT, username..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl border border-emerald-200 text-xs"
+              className="w-full h-10 pl-9 pr-3 rounded-xl border border-border-subtle bg-surface-muted/40 text-xs text-ink placeholder:text-ink-muted/65 focus:outline-none focus:border-accent"
             />
           </div>
 
-          <select
+          <CustomSelect
+            ariaLabel="Lọc vai trò"
             value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-emerald-200 text-xs bg-white"
-          >
-            <option value="">Tất cả vai trò</option>
-            <option value="ADMIN">ADMIN</option>
-            <option value="STAFF">STAFF</option>
-            <option value="FIELD_OWNER">FIELD_OWNER</option>
-            <option value="PLAYER">PLAYER</option>
-          </select>
+            onChange={setRoleFilter}
+            options={ROLE_FILTER_OPTIONS}
+            minWidthClass="min-w-[165px]"
+          />
 
-          <select
+          <CustomSelect
+            ariaLabel="Lọc trạng thái tài khoản"
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-emerald-200 text-xs bg-white"
-          >
-            <option value="">Tất cả trạng thái</option>
-            <option value="ACTIVE">ACTIVE</option>
-            <option value="PENDING_APPROVAL">PENDING_APPROVAL</option>
-            <option value="LOCKED">LOCKED</option>
-          </select>
+            onChange={setStatusFilter}
+            options={USER_STATUS_OPTIONS}
+            minWidthClass="min-w-[185px]"
+          />
         </div>
 
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => downloadAdminCsv("users", { q, role: roleFilter, status: statusFilter }, "sporthub-users.csv")}
-            className="px-3 py-2 rounded-xl border border-emerald-200 text-emerald-900 text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-emerald-50 cursor-pointer"
+            className="h-10 px-3.5 rounded-xl border border-border-subtle bg-surface text-heading text-xs font-semibold inline-flex items-center gap-1.5 hover:border-accent cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Xuất CSV
@@ -159,7 +182,7 @@ export default function AdminUsersPage() {
           <button
             type="button"
             onClick={() => setShowCreate(true)}
-            className="px-4 py-2 rounded-xl bg-[#0f4c3a] text-white text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-[#0b3b2d] cursor-pointer"
+            className="h-10 px-4 rounded-xl bg-emerald hover:bg-forest text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <UserPlus className="w-3.5 h-3.5" />
             Tạo tài khoản
@@ -167,73 +190,71 @@ export default function AdminUsersPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-emerald-100 overflow-hidden shadow-xs">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#f8fbf9] border-b border-emerald-100 text-[#4a6357] uppercase">
+      <div className="bg-surface rounded-2xl border border-border-subtle shadow-xs">
+        <div className="overflow-x-auto pb-2">
+          <table className="w-full text-left text-xs sm:text-sm">
+            <thead className="bg-surface-muted/70 border-b border-border-subtle text-ink-muted uppercase text-xs">
               <tr>
-                <th className="px-4 py-3 font-bold">Thành viên</th>
-                <th className="px-4 py-3 font-bold">Liên hệ</th>
-                <th className="px-4 py-3 font-bold">Vai trò</th>
-                <th className="px-4 py-3 font-bold">Trạng thái</th>
-                <th className="px-4 py-3 font-bold text-right">Thao tác</th>
+                <th className="px-4 sm:px-5 py-3.5 font-bold">Thành viên</th>
+                <th className="px-4 sm:px-5 py-3.5 font-bold">Liên hệ</th>
+                <th className="px-4 sm:px-5 py-3.5 font-bold">Vai trò</th>
+                <th className="px-4 sm:px-5 py-3.5 font-bold">Trạng thái</th>
+                <th className="px-4 sm:px-5 py-3.5 font-bold text-right">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-emerald-50">
+            <tbody className="divide-y divide-border-subtle/60">
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-[#4a6357]">
+                  <td colSpan={5} className="px-4 py-10 text-center text-ink-muted">
                     Đang tải danh sách tài khoản...
                   </td>
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-10 text-center text-[#4a6357]">
+                  <td colSpan={5} className="px-4 py-10 text-center text-ink-muted">
                     Không tìm thấy tài khoản nào.
                   </td>
                 </tr>
               ) : (
                 users.map((u) => (
-                  <tr key={u.id} className="hover:bg-emerald-50/30">
-                    <td className="px-4 py-3">
-                      <p className="font-bold text-[#0f291e]">{u.fullName}</p>
-                      <p className="text-[#4a6357]">@{u.username}</p>
+                  <tr key={u.id} className="hover:bg-surface-muted/40 transition-colors">
+                    <td className="px-4 sm:px-5 py-3.5">
+                      <p className="font-bold text-heading">{u.fullName}</p>
+                      <p className="text-xs font-mono text-ink-muted">@{u.username}</p>
                     </td>
-                    <td className="px-4 py-3">
-                      <p>{u.phone}</p>
-                      <p className="text-[#4a6357]">{u.email || "—"}</p>
+                    <td className="px-4 sm:px-5 py-3.5 text-xs">
+                      <p className="text-ink font-medium">{u.phone}</p>
+                      <p className="text-ink-muted">{u.email || "—"}</p>
                     </td>
-                    <td className="px-4 py-3">
-                      <select
+                    <td className="px-4 sm:px-5 py-3.5">
+                      <CustomSelect
+                        size="sm"
+                        ariaLabel={`Vai trò của ${u.fullName}`}
                         value={u.role}
-                        onChange={(e) => handleRoleChange(u, e.target.value)}
-                        className="px-2 py-1 rounded-lg border border-emerald-200 bg-white text-xs font-semibold"
-                      >
-                        <option value="PLAYER">PLAYER</option>
-                        <option value="FIELD_OWNER">FIELD_OWNER</option>
-                        <option value="STAFF">STAFF</option>
-                        <option value="ADMIN">ADMIN</option>
-                      </select>
+                        onChange={(role) => handleRoleChange(u, role)}
+                        options={USER_ROLE_OPTIONS}
+                        minWidthClass="min-w-[140px]"
+                      />
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 sm:px-5 py-3.5">
                       <span
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
                           u.status === "ACTIVE"
-                            ? "bg-emerald-50 text-emerald-700"
+                            ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
                             : u.status === "PENDING_APPROVAL"
-                              ? "bg-amber-50 text-amber-700"
-                              : "bg-rose-50 text-rose-700"
+                              ? "bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25"
+                              : "bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25"
                         }`}
                       >
                         {u.status}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                    <td className="px-4 sm:px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
                       {u.status === "PENDING_APPROVAL" && (
                         <button
                           type="button"
                           onClick={() => handleApprove(u)}
-                          className="px-3 py-1.5 rounded-lg bg-[#0f4c3a] text-white font-semibold hover:bg-[#0b3b2d] inline-flex items-center gap-1 cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-emerald hover:bg-forest text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           Phê duyệt
@@ -242,16 +263,16 @@ export default function AdminUsersPage() {
                       <button
                         type="button"
                         onClick={() => handleToggleLock(u)}
-                        className="px-2.5 py-1.5 rounded-lg border border-emerald-200 text-[#1b3a2d] font-semibold hover:bg-emerald-50 inline-flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1.5 rounded-lg border border-border-subtle bg-surface text-heading text-xs font-semibold hover:border-accent inline-flex items-center gap-1 cursor-pointer"
                       >
                         {u.status === "LOCKED" ? (
                           <>
-                            <Unlock className="w-3.5 h-3.5" />
+                            <Unlock className="w-3.5 h-3.5 text-accent" />
                             Mở khóa
                           </>
                         ) : (
                           <>
-                            <Lock className="w-3.5 h-3.5" />
+                            <Lock className="w-3.5 h-3.5 text-ink-muted" />
                             Khóa
                           </>
                         )}
@@ -266,19 +287,21 @@ export default function AdminUsersPage() {
       </div>
 
       {showCreate && (
-        <div className="fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-center justify-center p-4">
           <form
             onSubmit={handleCreateUser}
-            className="bg-white rounded-2xl max-w-md w-full p-6 space-y-3 shadow-2xl"
+            className="bg-surface-elevated border border-border-subtle rounded-2xl max-w-md w-full p-6 space-y-3 shadow-2xl"
           >
-            <h3 className="text-base font-bold text-[#0f291e]">Tạo tài khoản mới</h3>
+            <h3 className="font-heading text-2xl font-bold uppercase tracking-wide text-heading">
+              Tạo tài khoản mới
+            </h3>
             <input
               type="text"
               required
               placeholder="Tên đăng nhập"
               value={newUser.username}
               onChange={(e) => setNewUser({ ...newUser, username: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-emerald-200 text-xs"
+              className="w-full h-10 px-3 rounded-xl border border-border-subtle bg-surface text-xs text-ink"
             />
             <input
               type="text"
@@ -286,7 +309,7 @@ export default function AdminUsersPage() {
               placeholder="Họ và tên"
               value={newUser.fullName}
               onChange={(e) => setNewUser({ ...newUser, fullName: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-emerald-200 text-xs"
+              className="w-full h-10 px-3 rounded-xl border border-border-subtle bg-surface text-xs text-ink"
             />
             <input
               type="tel"
@@ -294,14 +317,14 @@ export default function AdminUsersPage() {
               placeholder="Số điện thoại"
               value={newUser.phone}
               onChange={(e) => setNewUser({ ...newUser, phone: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-emerald-200 text-xs"
+              className="w-full h-10 px-3 rounded-xl border border-border-subtle bg-surface text-xs text-ink"
             />
             <input
               type="email"
               placeholder="Email"
               value={newUser.email}
               onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-emerald-200 text-xs"
+              className="w-full h-10 px-3 rounded-xl border border-border-subtle bg-surface text-xs text-ink"
             />
             <input
               type="password"
@@ -309,29 +332,26 @@ export default function AdminUsersPage() {
               placeholder="Mật khẩu"
               value={newUser.password}
               onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-emerald-200 text-xs"
+              className="w-full h-10 px-3 rounded-xl border border-border-subtle bg-surface text-xs text-ink"
             />
-            <select
+            <CustomSelect
+              ariaLabel="Chọn vai trò tài khoản mới"
               value={newUser.role}
-              onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-emerald-200 text-xs bg-white"
-            >
-              <option value="FIELD_OWNER">Chủ sân (FIELD_OWNER)</option>
-              <option value="STAFF">Nhân viên (STAFF)</option>
-              <option value="PLAYER">Người chơi (PLAYER)</option>
-              <option value="ADMIN">Quản trị viên (ADMIN)</option>
-            </select>
+              onChange={(role) => setNewUser({ ...newUser, role })}
+              options={CREATE_USER_ROLE_OPTIONS}
+              className="w-full"
+            />
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setShowCreate(false)}
-                className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-border-subtle text-xs font-semibold text-ink-muted cursor-pointer"
               >
                 Đóng
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-[#0f4c3a] text-white text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-emerald hover:bg-forest text-white text-xs font-semibold cursor-pointer"
               >
                 Tạo tài khoản
               </button>

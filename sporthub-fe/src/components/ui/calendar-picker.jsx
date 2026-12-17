@@ -37,12 +37,12 @@ export default function CalendarPicker({ value, onChange }) {
           type="button"
           aria-label="Tháng trước"
           onClick={() => handleShiftMonth(-1)}
-          className="flex size-7 items-center justify-center rounded-lg text-forest transition-colors hover:bg-pale-green cursor-pointer"
+          className="flex size-7 items-center justify-center rounded-lg text-heading transition-colors hover:bg-surface-muted cursor-pointer"
         >
           <ChevronLeft size={16} />
         </button>
 
-        <span className="font-heading text-base font-semibold tracking-wide text-forest">
+        <span className="font-heading text-base font-semibold tracking-wide text-heading">
           Tháng {view.month}, {view.year}
         </span>
 
@@ -50,14 +50,14 @@ export default function CalendarPicker({ value, onChange }) {
           type="button"
           aria-label="Tháng sau"
           onClick={() => handleShiftMonth(1)}
-          className="flex size-7 items-center justify-center rounded-lg text-forest transition-colors hover:bg-pale-green cursor-pointer"
+          className="flex size-7 items-center justify-center rounded-lg text-heading transition-colors hover:bg-surface-muted cursor-pointer"
         >
           <ChevronRight size={16} />
         </button>
       </div>
 
       {/* 2. Hàng thứ */}
-      <div className="mb-1 grid grid-cols-7 text-center font-heading text-xs font-semibold text-emerald">
+      <div className="mb-1 grid grid-cols-7 text-center font-heading text-xs font-semibold text-accent">
         {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((weekday) => (
           <div key={weekday} className="py-1">
             {weekday}
@@ -86,10 +86,10 @@ export default function CalendarPicker({ value, onChange }) {
                 isSelected
                   ? "bg-emerald text-white font-bold shadow-xs"
                   : isToday
-                    ? "border border-emerald text-emerald font-bold hover:bg-pale-green"
+                    ? "border border-accent text-accent font-bold hover:bg-surface-muted"
                     : cell.isCurrentMonth
-                      ? "text-ink hover:bg-pale-green hover:text-forest"
-                      : "text-ink-muted/50 hover:bg-pale-green/50"
+                      ? "text-ink hover:bg-surface-muted hover:text-heading"
+                      : "text-ink-muted/50 hover:bg-surface-muted/50"
               }`}
             >
               {cell.day}
@@ -99,11 +99,11 @@ export default function CalendarPicker({ value, onChange }) {
       </div>
 
       {/* 4. Nút chọn nhanh Hôm nay */}
-      <div className="mt-3 flex justify-end border-t border-light-green/60 pt-2">
+      <div className="mt-3 flex justify-end border-t border-border-subtle pt-2">
         <button
           type="button"
           onClick={() => onChange?.(TODAY_DATE)}
-          className="font-heading text-xs font-semibold uppercase tracking-wider text-emerald transition-colors hover:text-forest cursor-pointer"
+          className="font-heading text-xs font-semibold uppercase tracking-wider text-accent transition-colors hover:text-heading cursor-pointer"
         >
           Hôm nay
         </button>

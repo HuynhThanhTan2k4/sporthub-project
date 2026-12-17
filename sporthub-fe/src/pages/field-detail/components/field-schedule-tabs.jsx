@@ -5,24 +5,24 @@ import Button from "../../../components/ui/button";
 
 // ===== 1. CHÚ THÍCH TRẠNG THÁI & MÀU Ô LỊCH =====
 const SLOT_LEGEND_ITEMS = [
-  { label: "Trống (trả sau 0đ)", swatchClass: "border-soft-green bg-white" },
-  { label: "Giờ vàng (cần cọc QR)", swatchClass: "border-champagne bg-[#FEF9EC]" },
+  { label: "Trống (trả sau 0đ)", swatchClass: "border-soft-green bg-surface" },
+  { label: "Giờ vàng (cần cọc QR)", swatchClass: "border-champagne bg-[#FEF9EC] dark:bg-amber-950/50" },
   { label: "Đang chọn", swatchClass: "border-forest bg-emerald" },
-  { label: "Đã đặt", swatchClass: "border-slate-200 bg-slate-100" },
+  { label: "Đã đặt", swatchClass: "border-slate-200 dark:border-border-subtle bg-slate-100 dark:bg-white/10" },
   { label: "Qua giờ", symbol: "—" },
 ];
 
 const SLOT_TONE = {
-  selected: "border-forest bg-emerald text-white shadow-sm ring-2 ring-emerald/20",
-  peak: "border-champagne bg-[#FEF9EC] text-forest hover:border-gold hover:bg-[#FCF2D6]",
-  regular: "border-soft-green/75 bg-white text-forest hover:border-emerald hover:bg-pale-green/60",
+  selected: "border-forest bg-emerald text-white shadow-sm ring-2 ring-emerald/25",
+  peak: "border-champagne dark:border-gold/45 bg-[#FEF9EC] dark:bg-amber-950/40 text-forest dark:text-champagne hover:border-gold hover:bg-[#FCF2D6] dark:hover:bg-amber-900/50",
+  regular: "border-soft-green/75 dark:border-border-subtle bg-surface text-heading hover:border-accent hover:bg-surface-muted",
 };
 
 // ===== 2. KHUNG TRẠNG THÁI DÙNG CHUNG (LOADING / LỖI / TRỐNG) =====
-function StatusCard({ borderClass = "border-light-green", children }) {
+function StatusCard({ borderClass = "border-border-subtle", children }) {
   return (
     <div
-      className={`flex min-h-60 flex-col items-center justify-center gap-2.5 rounded-2xl border ${borderClass} bg-white p-8 text-center shadow-[0_2px_8px_rgba(24,56,45,0.04)]`}
+      className={`flex min-h-60 flex-col items-center justify-center gap-2.5 rounded-2xl border ${borderClass} bg-surface p-8 text-center shadow-[0_2px_8px_rgba(24,56,45,0.04)]`}
     >
       {children}
     </div>
@@ -35,7 +35,7 @@ function SlotCell({ status, price, isPeakHour, isSelected, onSelect }) {
     return (
       <div
         aria-label="Qua giờ"
-        className="flex h-13 items-center justify-center text-sm font-bold text-slate-300"
+        className="flex h-13 items-center justify-center text-sm font-bold text-slate-300 dark:text-ink-muted/40"
       >
         —
       </div>
@@ -45,7 +45,7 @@ function SlotCell({ status, price, isPeakHour, isSelected, onSelect }) {
   // HOLDING (đang giữ chỗ chờ thanh toán) hiển thị giống BOOKED
   if (status === "BOOKED" || status === "HOLDING") {
     return (
-      <div className="flex h-13 items-center justify-center gap-1 rounded-xl bg-slate-100 font-body text-xs font-semibold text-slate-400">
+      <div className="flex h-13 items-center justify-center gap-1 rounded-xl bg-slate-100 dark:bg-white/6 font-body text-xs font-semibold text-slate-400 dark:text-ink-muted/60">
         <Lock size={11} />
         Đã đặt
       </div>
@@ -68,7 +68,7 @@ function SlotCell({ status, price, isPeakHour, isSelected, onSelect }) {
       {isPeakHour && (
         <span
           className={`mt-1 inline-flex items-center gap-0.5 font-body text-xs font-semibold leading-none ${
-            isSelected ? "text-champagne" : "text-[#9A7414]"
+            isSelected ? "text-champagne" : "text-[#9A7414] dark:text-champagne"
           }`}
         >
           <Zap
@@ -143,9 +143,9 @@ export default function FieldScheduleTabs({
       : `${formatShortPrice(activeGroup.minPrice)} – ${formatShortPrice(activeGroup.maxPrice)}`;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-light-green bg-white shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
+    <div className="overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
       {/* 4.1. Thanh Tab gạch chân chọn loại sân + thông tin giá */}
-      <div className="flex flex-col gap-1 border-b border-light-green/70 px-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-1 border-b border-border-subtle px-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
         <div
           role="tablist"
           aria-label="Chọn loại sân"
@@ -163,8 +163,8 @@ export default function FieldScheduleTabs({
                 onClick={() => onChangeType(group.type)}
                 className={`inline-flex shrink-0 items-baseline gap-2 border-b-2 py-2.5 transition-colors cursor-pointer ${
                   isActive
-                    ? "border-emerald text-forest"
-                    : "border-transparent text-ink-muted hover:text-forest"
+                    ? "border-accent text-heading"
+                    : "border-transparent text-ink-muted hover:text-heading"
                 }`}
               >
                 <span className="font-heading text-sm font-bold uppercase tracking-wide whitespace-nowrap">
@@ -172,7 +172,7 @@ export default function FieldScheduleTabs({
                 </span>
                 <span
                   className={`font-body text-xs font-semibold whitespace-nowrap ${
-                    isActive ? "text-emerald" : "text-ink-muted/80"
+                    isActive ? "text-accent" : "text-ink-muted/80"
                   }`}
                 >
                   {group.availableCount} ca trống
@@ -184,16 +184,16 @@ export default function FieldScheduleTabs({
 
         <p className="flex flex-wrap items-center gap-2 pb-2.5 lg:pb-0 font-body text-xs font-medium text-ink-muted">
           <span>{activeGroup.subFields.length} sân con</span>
-          <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
+          <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-accent/75" />
           <span>
-            Giá <strong className="text-forest">{priceRangeText}</strong> / 90 phút
+            Giá <strong className="text-heading">{priceRangeText}</strong> / 90 phút
           </span>
         </p>
       </div>
 
       {/* 4.2. Chú thích + lưới lịch của tab đang chọn */}
       <div role="tabpanel">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-b border-light-green/70 px-5 py-2.5 font-body text-xs font-semibold text-ink-muted">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-b border-border-subtle px-5 py-2.5 font-body text-xs font-semibold text-ink-muted">
           {SLOT_LEGEND_ITEMS.map((item) => (
             <span key={item.label} className="inline-flex items-center gap-1.5">
               {item.symbol ? (
@@ -217,22 +217,22 @@ export default function FieldScheduleTabs({
           >
             <thead>
               <tr>
-                <th className="sticky left-0 z-10 w-28 min-w-[104px] border-r border-b border-light-green/70 bg-white px-4 py-3 text-center font-heading text-sm font-bold uppercase tracking-wider text-ink-muted">
+                <th className="sticky left-0 z-10 w-28 min-w-[104px] border-r border-b border-border-subtle bg-surface px-4 py-3 text-center font-heading text-sm font-bold uppercase tracking-wider text-ink-muted">
                   Chọn sân
                 </th>
 
                 {activeGroup.slots.map((slot) => {
                   const isColSelected = selectedBooking?.slot.id === slot.id;
                   const colTone = isColSelected
-                    ? "bg-pale-green text-emerald"
+                    ? "bg-surface-muted text-accent"
                     : hoveredSlotId === slot.id
-                      ? "bg-page text-emerald"
-                      : "bg-white text-forest";
+                      ? "bg-page text-accent"
+                      : "bg-surface text-heading";
 
                   return (
                     <th
                       key={slot.id}
-                      className={`min-w-[102px] whitespace-nowrap border-b border-light-green/70 px-1.5 py-3 text-center font-heading text-sm font-bold tracking-wide transition-colors duration-150 ${colTone}`}
+                      className={`min-w-[102px] whitespace-nowrap border-b border-border-subtle px-1.5 py-3 text-center font-heading text-sm font-bold tracking-wide transition-colors duration-150 ${colTone}`}
                     >
                       {slot.startTime} – {slot.endTime}
                     </th>
@@ -245,15 +245,15 @@ export default function FieldScheduleTabs({
               {activeGroup.subFields.map((subField) => {
                 const isRowSelected = selectedBooking?.subField.id === subField.id;
                 const rowTone = isRowSelected
-                  ? "bg-pale-green text-emerald"
-                  : "bg-white text-forest group-hover/row:bg-page group-hover/row:text-emerald";
+                  ? "bg-surface-muted text-accent"
+                  : "bg-surface text-heading group-hover/row:bg-page group-hover/row:text-accent";
 
                 return (
                   <tr key={subField.id} className="group/row">
                     {/* Rê vào cột tên sân thì tắt highlight cột giờ đang giữ trước đó */}
                     <td
                       onMouseEnter={() => setHoveredSlotId(null)}
-                      className={`sticky left-0 z-10 whitespace-nowrap border-r border-b border-light-green/70 px-4 py-2 text-center font-heading text-base font-bold uppercase tracking-wide transition-colors duration-150 group-last/row:border-b-0 ${rowTone}`}
+                      className={`sticky left-0 z-10 whitespace-nowrap border-r border-b border-border-subtle px-4 py-2 text-center font-heading text-base font-bold uppercase tracking-wide transition-colors duration-150 group-last/row:border-b-0 ${rowTone}`}
                     >
                       {subField.name}
                     </td>
@@ -262,7 +262,7 @@ export default function FieldScheduleTabs({
                       <td
                         key={slot.id}
                         onMouseEnter={() => setHoveredSlotId(slot.id)}
-                        className="border-b border-light-green/50 p-1.5 group-last/row:border-b-0"
+                        className="border-b border-border-subtle/70 p-1.5 group-last/row:border-b-0"
                       >
                         <SlotCell
                           status={subField.statuses[slotIdx]}

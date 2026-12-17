@@ -21,8 +21,8 @@ export default function SelectOption({
 
   return (
     <div className="relative">
-      <span className="mb-1.5 flex items-center gap-1.5 font-heading text-sm font-semibold uppercase tracking-wider text-forest">
-        <Icon size={14} className="text-emerald shrink-0" />
+      <span className="mb-1.5 flex items-center gap-1.5 font-heading text-sm font-semibold uppercase tracking-wider text-heading">
+        <Icon size={14} className="text-accent shrink-0" />
         <span>{label}</span>
       </span>
 
@@ -33,22 +33,22 @@ export default function SelectOption({
           value ? "text-ink" : "text-ink-muted"
         } ${
           isOpen
-            ? "border-forest bg-white ring-2 ring-forest/15"
-            : "border-white bg-white hover:border-forest/40"
+            ? "border-accent bg-surface ring-2 ring-accent/20"
+            : "border-white dark:border-border-subtle bg-surface hover:border-accent/60"
         }`}
       >
         <span className="truncate">{selectedOption.label}</span>
         <ChevronDown
           size={15}
           className={`ml-1 shrink-0 text-ink-muted transition-transform duration-200 ${
-            isOpen ? "rotate-180 text-forest" : ""
+            isOpen ? "rotate-180 text-accent" : ""
           }`}
         />
       </button>
 
       {/* Bảng xổ xuống canh sát mép phải */}
       {isOpen && (
-        <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 w-full min-w-[160px] rounded-xl border border-light-green bg-white p-1.5 shadow-2xl font-body">
+        <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 w-full min-w-[160px] rounded-xl border border-border-subtle bg-surface-elevated p-1.5 shadow-2xl font-body">
           <div
             className={`max-h-60 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
               isTwoColumns ? "grid grid-cols-2 gap-1" : "flex flex-col gap-0.5"
@@ -72,7 +72,7 @@ export default function SelectOption({
                   } ${
                     isSelected
                       ? "bg-emerald text-white font-semibold"
-                      : "text-ink hover:bg-pale-green hover:text-forest"
+                      : "text-ink hover:bg-surface-muted hover:text-heading"
                   }`}
                 >
                   <span>{option.label}</span>

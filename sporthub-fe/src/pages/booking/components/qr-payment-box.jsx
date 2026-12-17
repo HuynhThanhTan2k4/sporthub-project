@@ -43,7 +43,7 @@ function TransferRow({ label, value, copyValue, copiedKey, onCopy, highlight = f
         <p className="font-body text-xs font-medium text-ink-muted">{label}</p>
         <p
           className={`mt-0.5 truncate font-body text-sm font-bold ${
-            highlight ? "text-emerald" : "text-forest"
+            highlight ? "text-accent" : "text-heading"
           }`}
         >
           {value}
@@ -54,12 +54,12 @@ function TransferRow({ label, value, copyValue, copiedKey, onCopy, highlight = f
         <button
           type="button"
           onClick={() => onCopy(label, copyValue)}
-          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-light-green bg-white px-2.5 py-1 font-body text-xs font-semibold text-ink-muted transition-colors hover:border-emerald hover:text-forest cursor-pointer"
+          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border-subtle bg-surface px-2.5 py-1 font-body text-xs font-semibold text-ink-muted transition-colors hover:border-accent hover:text-heading cursor-pointer"
         >
           {isCopied ? (
             <>
-              <Check size={12} className="text-emerald" />
-              <span className="text-emerald">Đã chép</span>
+              <Check size={12} className="text-accent" />
+              <span className="text-accent">Đã chép</span>
             </>
           ) : (
             <>
@@ -95,10 +95,11 @@ export default function QrPaymentBox({ bookingCode, amount, bankQr }) {
   };
 
   return (
-    <div className="rounded-xl border border-light-green bg-page/70 p-4 sm:p-5">
+    <div className="rounded-xl border border-border-subtle bg-surface-muted/50 p-4 sm:p-5">
       <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start">
         <div className="flex shrink-0 flex-col items-center">
-          <div className="rounded-2xl border border-light-green bg-white p-3 shadow-xs">
+          {/* Giữ nền trắng cho khung mã QR để camera điện thoại quét chuẩn ở Dark Mode */}
+          <div className="rounded-2xl border border-light-green bg-white p-3 shadow-xs text-[#18382d]">
             {!useFallbackSvg && bankQr?.vietQrUrl ? (
               <img
                 src={bankQr.vietQrUrl}
@@ -109,7 +110,7 @@ export default function QrPaymentBox({ bookingCode, amount, bankQr }) {
             ) : (
               <svg
                 viewBox={`0 0 ${qrData.size} ${qrData.size}`}
-                className="size-36 sm:size-40 text-forest"
+                className="size-36 sm:size-40 text-[#18382d]"
                 role="img"
                 aria-label={`Mã QR thanh toán cho đơn ${bookingCode}`}
               >
@@ -129,12 +130,12 @@ export default function QrPaymentBox({ bookingCode, amount, bankQr }) {
             )}
           </div>
           <span className="mt-2 inline-flex items-center gap-1 font-body text-xs font-semibold text-ink-muted">
-            <QrCode size={12} className="text-emerald" />
+            <QrCode size={12} className="text-accent" />
             Quét bằng app Ngân hàng / MoMo
           </span>
         </div>
 
-        <div className="w-full min-w-0 flex-1 divide-y divide-light-green/70">
+        <div className="w-full min-w-0 flex-1 divide-y divide-border-subtle">
           <TransferRow label="Ngân hàng" value={bankName} />
           <TransferRow
             label="Số tài khoản"

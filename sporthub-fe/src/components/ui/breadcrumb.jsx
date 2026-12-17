@@ -8,9 +8,9 @@ export default function Breadcrumb({ items = [], variant = "dark" }) {
 
   const isLight = variant === "light";
   const baseTextClass = isLight ? "text-ink-muted" : "text-light-green/80";
-  const hoverClass = isLight ? "hover:text-emerald" : "hover:text-champagne";
+  const hoverClass = isLight ? "hover:text-accent" : "hover:text-champagne";
   const chevronClass = isLight ? "text-ink-muted/50" : "text-light-green/50";
-  const currentClass = isLight ? "text-forest" : "text-champagne";
+  const currentClass = isLight ? "text-heading" : "text-champagne";
 
   return (
     <nav

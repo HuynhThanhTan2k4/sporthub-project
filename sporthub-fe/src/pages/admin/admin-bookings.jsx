@@ -68,10 +68,10 @@ export default function AdminBookingsPage() {
     <div className="space-y-4">
       {feedback && (
         <div
-          className={`p-3 rounded-xl text-xs font-medium ${
+          className={`p-3 rounded-xl text-xs font-medium border ${
             feedback.type === "success"
-              ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-              : "bg-rose-50 text-rose-700 border border-rose-200"
+              ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
+              : "bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25"
           }`}
         >
           {feedback.text}

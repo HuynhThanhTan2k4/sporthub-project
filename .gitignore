@@ -4,6 +4,7 @@
 # 2. Chỉ cho phép theo dõi .gitignore gốc, README.md, docs/, thư mục sporthub-fe và sporthub-be
 !/.gitignore
 !/README.md
+!/DESIGN.md
 !/docs/
 !/sporthub-fe/
 !/sporthub-be/

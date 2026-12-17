@@ -16,7 +16,7 @@ function FieldPitchIcon() {
       viewBox="0 0 36 26"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className="h-6 w-6 text-emerald transition-colors duration-200 group-hover:text-forest"
+      className="h-6 w-6 text-accent transition-colors duration-200 group-hover:text-heading"
       aria-hidden="true"
     >
       <rect
@@ -56,12 +56,12 @@ export default function FieldTypesSection() {
         {/* 3.1. KHỐI TIÊU ĐỀ & MÔ TẢ ĐƯỢC LÀM MỚI */}
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <span className="font-heading text-xs sm:text-sm font-semibold uppercase tracking-wider text-muted-emerald">
+            <span className="font-heading text-xs sm:text-sm font-semibold uppercase tracking-wider text-eyebrow">
               Phân loại theo quy mô trận đấu
             </span>
             <h2
               id="tieu-de-loai-san"
-              className="mt-1 font-heading text-3xl sm:text-4xl lg:text-5xl font-bold uppercase tracking-tight text-forest"
+              className="mt-1 font-heading text-3xl sm:text-4xl lg:text-5xl font-bold uppercase tracking-tight text-heading"
             >
               Chọn sân theo nhu cầu của bạn
             </h2>
@@ -81,16 +81,16 @@ export default function FieldTypesSection() {
               key={fieldType.code}
               type="button"
               onClick={() => handleSelectFieldType(fieldType.code)}
-              className="group flex items-center justify-between rounded-2xl border border-light-green bg-page p-4.5 text-left shadow-[0_2px_8px_rgba(24,56,45,0.04)] transition-all duration-200 hover:border-emerald hover:shadow-[0_4px_12px_rgba(24,56,45,0.08)] cursor-pointer"
+              className="group flex items-center justify-between rounded-2xl border border-border-subtle bg-surface p-4.5 text-left shadow-[0_2px_8px_rgba(24,56,45,0.04)] transition-all duration-200 hover:border-accent hover:shadow-[0_4px_12px_rgba(24,56,45,0.08)] cursor-pointer"
             >
               {/* Khối trái: Icon + Thông tin */}
               <div className="flex items-center gap-3.5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-pale-green transition-colors duration-200 group-hover:bg-light-green/60">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-surface-muted transition-colors duration-200 group-hover:bg-border-subtle/50">
                   <FieldPitchIcon />
                 </div>
 
                 <div>
-                  <h3 className="font-heading text-lg sm:text-xl font-bold text-forest">
+                  <h3 className="font-heading text-lg sm:text-xl font-bold text-heading">
                     {fieldType.name}
                   </h3>
                   <p className="mt-0.5 font-body text-xs text-ink-muted">
@@ -102,7 +102,7 @@ export default function FieldTypesSection() {
               {/* Khối phải: Mũi tên */}
               <ChevronRight
                 size={18}
-                className="shrink-0 text-muted-emerald transition-transform duration-200 group-hover:translate-x-1 group-hover:text-forest"
+                className="shrink-0 text-eyebrow transition-transform duration-200 group-hover:translate-x-1 group-hover:text-heading"
               />
             </button>
           ))}

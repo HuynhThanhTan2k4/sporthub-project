@@ -9,7 +9,7 @@ export default function FieldCard({ field, onBooking }) {
   if (!field) return null;
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-light-green bg-page p-3 sm:p-0 shadow-[0_2px_8px_rgba(24,56,45,0.04)] transition-colors duration-200 hover:border-emerald h-full">
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-border-subtle bg-surface p-3 sm:p-0 shadow-[0_2px_8px_rgba(24,56,45,0.04)] transition-colors duration-200 hover:border-accent h-full">
       {/* KHỐI TRÊN: Mobile xếp ngang (flex-row), Desktop xếp dọc (sm:flex-col) */}
       <div className="flex gap-3.5 sm:flex-col sm:gap-0 flex-1">
         {/* 1. Khối ảnh sân & Đánh giá sao */}
@@ -39,18 +39,18 @@ export default function FieldCard({ field, onBooking }) {
         {/* 2. Thông tin sân bóng (Tên, Địa chỉ, Loại sân) */}
         <div className="flex min-w-0 flex-1 flex-col justify-between sm:p-5 sm:pb-0">
           <div>
-            <h3 className="font-heading text-lg sm:text-2xl font-bold uppercase tracking-wide text-forest transition-colors duration-200 group-hover:text-emerald line-clamp-1">
+            <h3 className="font-heading text-lg sm:text-2xl font-bold uppercase tracking-wide text-heading transition-colors duration-200 group-hover:text-accent line-clamp-1">
               {field.name}
             </h3>
 
             <p className="mt-0.5 sm:mt-1.5 flex items-start gap-1 sm:gap-1.5 font-body text-xs sm:text-sm text-ink-muted line-clamp-1">
-              <MapPin className="mt-0.5 h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-emerald" />
+              <MapPin className="mt-0.5 h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0 text-accent" />
               <span className="truncate">{field.address}</span>
             </p>
           </div>
 
           {/* Hàng hiển thị Loại sân */}
-          <div className="mt-2 sm:mt-4 flex items-center justify-between gap-1.5 rounded-lg sm:rounded-xl border border-light-green/70 bg-pale-green/70 px-2.5 py-1.5 sm:px-3.5 sm:py-2.5">
+          <div className="mt-2 sm:mt-4 flex items-center justify-between gap-1.5 rounded-lg sm:rounded-xl border border-border-subtle bg-surface-muted/70 px-2.5 py-1.5 sm:px-3.5 sm:py-2.5">
             <span className="font-body text-xs font-medium text-ink-muted shrink-0">
               Loại sân:
             </span>
@@ -58,7 +58,7 @@ export default function FieldCard({ field, onBooking }) {
               {field.fieldTypes?.map((type) => (
                 <span
                   key={type}
-                  className="rounded-md sm:rounded-lg border border-light-green bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 font-body text-xs font-bold text-forest"
+                  className="rounded-md sm:rounded-lg border border-border-subtle bg-surface px-2 py-0.5 sm:px-2.5 sm:py-1 font-body text-xs font-bold text-heading"
                 >
                   {type}
                 </span>
@@ -69,15 +69,15 @@ export default function FieldCard({ field, onBooking }) {
       </div>
 
       {/* 3. Chân thẻ: Số điện thoại, Google Maps & Nút đặt sân */}
-      <div className="mt-2.5 pt-2.5 border-t border-light-green/60 sm:border-0 sm:mt-auto sm:p-5 sm:pt-4 flex items-center gap-2">
+      <div className="mt-2.5 pt-2.5 border-t border-border-subtle sm:border-0 sm:mt-auto sm:p-5 sm:pt-4 flex items-center gap-2">
         <Button
           variant="secondary"
           size="custom"
           href={`tel:${field.phone}`}
           title={`Gọi điện: ${field.phone}`}
-          className="h-9 sm:h-10 rounded-xl gap-1.5 px-2.5 sm:px-3 text-forest! hover:bg-pale-green"
+          className="h-9 sm:h-10 rounded-xl gap-1.5 px-2.5 sm:px-3 text-heading! hover:bg-surface-muted"
         >
-          <Phone className="h-3.5 w-3.5 text-emerald" />
+          <Phone className="h-3.5 w-3.5 text-accent" />
           <span>{field.phone}</span>
         </Button>
 
@@ -89,9 +89,9 @@ export default function FieldCard({ field, onBooking }) {
           rel="noopener noreferrer"
           title="Xem vị trí trên Google Maps"
           aria-label="Xem vị trí trên Google Maps"
-          className="size-9 sm:size-10 shrink-0 rounded-xl text-forest! hover:bg-pale-green"
+          className="size-9 sm:size-10 shrink-0 rounded-xl text-heading! hover:bg-surface-muted"
         >
-          <Map className="h-4 w-4 text-emerald" />
+          <Map className="h-4 w-4 text-accent" />
         </Button>
 
         <Button
@@ -112,34 +112,34 @@ export function FieldCardSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="flex flex-col overflow-hidden rounded-2xl border border-light-green bg-page p-3 sm:p-0 shadow-[0_2px_8px_rgba(24,56,45,0.04)] h-full animate-pulse"
+      className="flex flex-col overflow-hidden rounded-2xl border border-border-subtle bg-surface p-3 sm:p-0 shadow-[0_2px_8px_rgba(24,56,45,0.04)] h-full animate-pulse"
     >
       <div className="flex gap-3.5 sm:flex-col sm:gap-0 flex-1">
         {/* Khung xương ảnh sân */}
-        <div className="h-26 w-28 shrink-0 rounded-xl sm:h-auto sm:w-full sm:rounded-none sm:aspect-16/10 bg-light-green/75" />
+        <div className="h-26 w-28 shrink-0 rounded-xl sm:h-auto sm:w-full sm:rounded-none sm:aspect-16/10 bg-surface-muted" />
 
         {/* Khung xương thông tin sân */}
         <div className="flex min-w-0 flex-1 flex-col justify-between sm:p-5 sm:pb-0">
           <div>
-            <div className="h-5 sm:h-7 w-3/4 rounded-lg bg-light-green/85" />
-            <div className="mt-2 sm:mt-2.5 h-3.5 sm:h-4 w-11/12 rounded-md bg-light-green/65" />
+            <div className="h-5 sm:h-7 w-3/4 rounded-lg bg-surface-muted" />
+            <div className="mt-2 sm:mt-2.5 h-3.5 sm:h-4 w-11/12 rounded-md bg-border-subtle/50" />
           </div>
 
-          <div className="mt-2 sm:mt-4 flex items-center justify-between gap-2 rounded-lg sm:rounded-xl border border-light-green/60 bg-pale-green/60 px-2.5 py-1.5 sm:px-3.5 sm:py-2.5">
-            <div className="h-3.5 w-14 rounded bg-light-green/75" />
+          <div className="mt-2 sm:mt-4 flex items-center justify-between gap-2 rounded-lg sm:rounded-xl border border-border-subtle bg-surface-muted/60 px-2.5 py-1.5 sm:px-3.5 sm:py-2.5">
+            <div className="h-3.5 w-14 rounded bg-border-subtle/60" />
             <div className="flex items-center gap-1.5">
-              <div className="h-5 sm:h-6 w-12 rounded-md bg-light-green/80" />
-              <div className="h-5 sm:h-6 w-12 rounded-md bg-light-green/80" />
+              <div className="h-5 sm:h-6 w-12 rounded-md bg-border-subtle/60" />
+              <div className="h-5 sm:h-6 w-12 rounded-md bg-border-subtle/60" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Khung xương chân thẻ */}
-      <div className="mt-2.5 pt-2.5 border-t border-light-green/60 sm:border-0 sm:mt-auto sm:p-5 sm:pt-4 flex items-center gap-2">
-        <div className="h-9 sm:h-10 w-28 rounded-xl bg-light-green/70" />
-        <div className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-xl bg-light-green/70" />
-        <div className="h-9 sm:h-10 flex-1 rounded-xl bg-light-green/85" />
+      <div className="mt-2.5 pt-2.5 border-t border-border-subtle sm:border-0 sm:mt-auto sm:p-5 sm:pt-4 flex items-center gap-2">
+        <div className="h-9 sm:h-10 w-28 rounded-xl bg-surface-muted" />
+        <div className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-xl bg-surface-muted" />
+        <div className="h-9 sm:h-10 flex-1 rounded-xl bg-border-subtle/60" />
       </div>
     </div>
   );

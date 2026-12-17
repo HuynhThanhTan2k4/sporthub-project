@@ -41,17 +41,17 @@ export default function BookingStepsSection() {
     <section
       id="huong-dan"
       aria-labelledby="tieu-de-huong-dan"
-      className="border-t border-light-green bg-mint py-16 sm:py-20"
+      className="border-t border-border-subtle bg-mint py-16 sm:py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {/* 2.1. Khối tiêu đề căn giữa */}
         <div className="mx-auto max-w-4xl text-center">
-          <span className="font-heading text-xs sm:text-sm font-semibold uppercase tracking-wider text-muted-emerald">
+          <span className="font-heading text-xs sm:text-sm font-semibold uppercase tracking-wider text-eyebrow">
             Quy trình nhanh gọn
           </span>
           <h2
             id="tieu-de-huong-dan"
-            className="mt-1 font-heading text-3xl sm:text-4xl lg:text-5xl font-bold uppercase tracking-tight text-forest"
+            className="mt-1 font-heading text-3xl sm:text-4xl lg:text-5xl font-bold uppercase tracking-tight text-heading"
           >
             Hướng dẫn đặt sân trong 4 bước
           </h2>
@@ -83,20 +83,20 @@ export default function BookingStepsSection() {
                 />
 
                 {/* THẺ CHÍNH: ĐƯỜNG XANH ĐỈNH BORDER-T-4 BORDER-FOREST */}
-                <div className="relative z-10 flex h-full flex-col justify-between rounded-2xl border border-light-green border-t-4 border-t-forest bg-page p-6 shadow-[0_2px_8px_rgba(24,56,45,0.04)] transition-all duration-200 group-hover:border-emerald group-hover:border-t-forest">
+                <div className="relative z-10 flex h-full flex-col justify-between rounded-2xl border border-border-subtle border-t-4 border-t-emerald bg-surface p-6 shadow-[0_2px_8px_rgba(24,56,45,0.04)] transition-all duration-200 group-hover:border-accent group-hover:border-t-emerald">
                   <div>
                     {/* Header: SỐ CỠ LỚN VÀ ICON GIỮ MÀU TĨNH KHÔNG ĐỔI KHI HOVER */}
                     <div className="flex items-center justify-between">
-                      <span className="font-heading text-5xl sm:text-6xl font-extrabold tracking-tight text-muted-emerald/30">
+                      <span className="font-heading text-5xl sm:text-6xl font-extrabold tracking-tight text-eyebrow/35">
                         {step.stepNumber}
                       </span>
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-pale-green text-emerald">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-muted text-accent">
                         <Icon size={22} strokeWidth={2.2} />
                       </div>
                     </div>
 
                     {/* Tiêu đề bước */}
-                    <h3 className="mt-5 font-heading text-lg sm:text-xl font-bold uppercase tracking-wide text-forest">
+                    <h3 className="mt-5 font-heading text-lg sm:text-xl font-bold uppercase tracking-wide text-heading">
                       {step.title}
                     </h3>
 

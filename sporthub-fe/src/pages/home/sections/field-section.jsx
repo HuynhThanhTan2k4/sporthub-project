@@ -35,18 +35,18 @@ export default function FeaturedFieldsSection() {
     <section
       id="san-noi-bat"
       aria-labelledby="tieu-de-san-noi-bat"
-      className="border-t border-light-green/70 bg-pale-green py-16 sm:py-20"
+      className="border-t border-border-subtle bg-pale-green py-16 sm:py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {/* Tiêu đề Section */}
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <span className="font-heading text-xs sm:text-sm font-semibold uppercase tracking-wider text-muted-emerald">
+            <span className="font-heading text-xs sm:text-sm font-semibold uppercase tracking-wider text-eyebrow">
               Địa điểm được đánh giá cao
             </span>
             <h2
               id="tieu-de-san-noi-bat"
-              className="mt-1 font-heading text-3xl sm:text-4xl lg:text-5xl font-bold uppercase tracking-tight text-forest"
+              className="mt-1 font-heading text-3xl sm:text-4xl lg:text-5xl font-bold uppercase tracking-tight text-heading"
             >
               Sân bóng nổi bật tại TP.HCM
             </h2>
@@ -69,14 +69,14 @@ export default function FeaturedFieldsSection() {
 
         {/* Trạng thái lỗi */}
         {!isLoading && error && (
-          <div className="mt-10 rounded-2xl border border-red-200 bg-white p-6 text-center font-body text-sm text-red-600">
+          <div className="mt-10 rounded-2xl border border-rose-500/25 bg-surface p-6 text-center font-body text-sm text-rose-600 dark:text-rose-400">
             {error}
           </div>
         )}
 
         {/* Trạng thái chưa có dữ liệu */}
         {!isLoading && !error && fields.length === 0 && (
-          <div className="mt-10 rounded-2xl border border-light-green bg-white p-6 text-center font-body text-sm text-ink-muted">
+          <div className="mt-10 rounded-2xl border border-border-subtle bg-surface p-6 text-center font-body text-sm text-ink-muted">
             Hiện chưa có sân bóng nổi bật nào.
           </div>
         )}

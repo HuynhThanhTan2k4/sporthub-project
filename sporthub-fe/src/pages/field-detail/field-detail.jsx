@@ -97,8 +97,8 @@ export default function FieldDetailPage() {
   // ===== 3. TRẠNG THÁI ĐANG TẢI HOẶC KHÔNG TÌM THẤY CỤM SÂN =====
   if (isLoadingField) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 bg-pale-green pt-24 pb-16 px-4 text-ink">
-        <Loader2 className="size-8 animate-spin text-emerald" />
+      <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 bg-page pt-24 pb-16 px-4 text-ink">
+        <Loader2 className="size-8 animate-spin text-accent" />
         <p className="font-body text-sm font-medium text-ink-muted">
           Đang tải thông tin cụm sân...
         </p>
@@ -108,12 +108,12 @@ export default function FieldDetailPage() {
 
   if (fieldError || !field) {
     return (
-      <div className="min-h-[70vh] bg-pale-green pt-28 pb-16 px-4">
-        <div className="mx-auto max-w-lg rounded-2xl border border-light-green bg-white p-8 text-center shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
-          <span className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-red-200 bg-red-50 text-red-500">
+      <div className="min-h-[70vh] bg-page pt-28 pb-16 px-4">
+        <div className="mx-auto max-w-lg rounded-2xl border border-border-subtle bg-surface p-8 text-center shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
+          <span className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/12 text-rose-500">
             <AlertCircle size={26} />
           </span>
-          <h1 className="mt-4 font-heading text-2xl font-bold uppercase text-forest">
+          <h1 className="mt-4 font-heading text-2xl font-bold uppercase text-heading">
             Không tìm thấy cụm sân
           </h1>
           <p className="mt-2 font-body text-sm text-ink-muted">
@@ -159,9 +159,9 @@ export default function FieldDetailPage() {
 
       {/* ===== 5.5. ĐÁNH GIÁ TỪ NGƯỜI CHƠI ===== */}
       <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
-        <div className="rounded-2xl border border-light-green bg-page p-5 sm:p-6">
+        <div className="rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2 mb-4">
-            <h2 className="font-heading text-xl font-bold uppercase tracking-wide text-forest">
+            <h2 className="font-heading text-xl font-bold uppercase tracking-wide text-heading">
               Đánh giá từ người chơi ({reviews.length})
             </h2>
           </div>
@@ -174,11 +174,11 @@ export default function FieldDetailPage() {
               {reviews.map((rev) => (
                 <article
                   key={rev.id}
-                  className="rounded-xl border border-light-green/80 bg-pale-green/40 p-4 space-y-2"
+                  className="rounded-xl border border-border-subtle bg-surface-muted/50 p-4 space-y-2"
                 >
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-forest">{rev.userName || "Người chơi"}</span>
-                    <span className="inline-flex items-center gap-1 font-bold text-amber-600">
+                    <span className="font-bold text-heading">{rev.userName || "Người chơi"}</span>
+                    <span className="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-champagne">
                       <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                       {rev.rating}
                     </span>
@@ -197,27 +197,27 @@ export default function FieldDetailPage() {
       {selectedBooking && (
         <div
           aria-label="Tóm tắt khung giờ đã chọn"
-          className="sticky bottom-0 z-30 border-t border-light-green bg-page/95 backdrop-blur-md shadow-[0_-8px_24px_rgba(14,36,31,0.12)]"
+          className="sticky bottom-0 z-30 border-t border-border-subtle bg-surface/95 backdrop-blur-md shadow-[0_-8px_24px_rgba(14,36,31,0.12)]"
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-body text-xs font-semibold text-ink-muted">
-                <strong className="text-forest">
+                <strong className="text-heading">
                   {selectedBooking.subField.name} ({selectedBooking.subField.type})
                 </strong>
-                <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
+                <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-accent/75" />
                 <span>{formatWeekdayAndDate(selectedDate)}</span>
-                <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
-                <strong className="text-emerald">
+                <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-accent/75" />
+                <strong className="text-accent">
                   {selectedBooking.slot.startTime} – {selectedBooking.slot.endTime} (90 phút)
                 </strong>
               </div>
 
               <div className="mt-0.5 flex flex-wrap items-baseline gap-2.5">
-                <span className="font-heading text-2xl font-bold leading-none text-forest">
+                <span className="font-heading text-2xl font-bold leading-none text-heading">
                   {formatCurrencyVnd(selectedBooking.price)}
                 </span>
-                <span className="inline-flex flex-wrap items-center gap-2 font-body text-xs font-semibold text-muted-emerald">
+                <span className="inline-flex flex-wrap items-center gap-2 font-body text-xs font-semibold text-eyebrow">
                   <span>{selectedBooking.slot.isPeakHour ? "Giờ vàng" : "Giờ thường"}</span>
                   <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
                   <span>

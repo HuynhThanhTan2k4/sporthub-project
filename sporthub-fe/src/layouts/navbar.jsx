@@ -2,6 +2,7 @@ import { ArrowRight, ChevronRight, Menu, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import AuthModal from "../components/auth/auth-modal";
 import UserMenu from "../components/navigation/user-menu";
+import ThemeToggle from "../components/ui/theme-toggle";
 import { useState } from "react";
 import { useAuth } from "../hooks/use-auth";
 import Button from "../components/ui/button";
@@ -47,8 +48,9 @@ export default function Navbar() {
           ))}
         </div>
 
-        {/* 1.3. Khối Nút thao tác (Đăng nhập / Xin chào & Đăng xuất) */}
+        {/* 1.3. Khối Nút thao tác (Theme Toggle + Đăng nhập / UserMenu) */}
         <div className="flex justify-end items-center gap-2">
+          <ThemeToggle variant="navbar" />
           {user ? (
             <UserMenu user={user} onLogout={logout} />
           ) : (

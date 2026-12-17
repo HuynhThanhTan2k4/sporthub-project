@@ -117,10 +117,10 @@ export default function RegisterForm({ onSwitchToLogin }) {
     <form onSubmit={handleSubmit} className="space-y-4">
       {/* 1. Chọn vai trò tài khoản */}
       <div>
-        <span className="block font-heading text-xs font-bold uppercase tracking-wider text-forest">
+        <span className="block font-heading text-xs font-bold uppercase tracking-wider text-heading">
           Bạn đăng ký với vai trò
         </span>
-        <div className="mt-2 grid grid-cols-2 gap-2.5 rounded-xl bg-mint/60 p-1.5 border border-emerald/25">
+        <div className="mt-2 grid grid-cols-2 gap-2.5 rounded-xl bg-surface-muted p-1.5 border border-border-subtle">
           {ROLE_OPTIONS.map(({ key, label, Icon }) => {
             const isSelected = selectedRole === key;
             return (
@@ -131,7 +131,7 @@ export default function RegisterForm({ onSwitchToLogin }) {
                 className={`flex items-center justify-center gap-2 rounded-lg py-2 font-heading text-sm sm:text-base font-bold tracking-wide transition-all cursor-pointer ${
                   isSelected
                     ? "bg-emerald text-white shadow-xs"
-                    : "text-forest hover:bg-light-green/80"
+                    : "text-heading hover:bg-border-subtle/40"
                 }`}
               >
                 <Icon size={16} />
@@ -221,8 +221,8 @@ export default function RegisterForm({ onSwitchToLogin }) {
           role={feedback.type === "error" ? "alert" : "status"}
           className={`flex items-center justify-center rounded-xl p-3 text-center font-body text-xs sm:text-sm font-semibold transition-all ${
             feedback.type === "error"
-              ? "border border-red-500/30 bg-red-50 text-red-700"
-              : "border border-emerald/35 bg-mint/50 text-forest"
+              ? "border border-rose-500/30 bg-rose-500/12 text-rose-700 dark:text-rose-300"
+              : "border border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
           }`}
         >
           <span className="whitespace-pre-line leading-relaxed">
@@ -238,7 +238,7 @@ export default function RegisterForm({ onSwitchToLogin }) {
           <button
             type="button"
             onClick={() => onSwitchToLogin()}
-            className="font-semibold text-emerald hover:text-forest underline-offset-4 hover:underline cursor-pointer"
+            className="font-semibold text-accent hover:text-heading underline-offset-4 hover:underline cursor-pointer"
           >
             Đăng nhập ngay
           </button>

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* ===== 1. DESIGN TOKENS ===== */
 @theme {
@@ -7,34 +8,62 @@
   --font-heading: "Barlow Condensed", sans-serif;
   --font-logo: "Permanent Marker", cursive;
 
-  /* 1.2. Brand greens */
+  /* 1.2. Brand greens (immutable dark-banner & button identities) */
   --color-dark-emerald: #0e241f;
   --color-forest: #18382d;
   --color-emerald: #295a50;
   --color-muted-emerald: #406a5c;
 
-  /* 1.3. Light greens and page background */
+  /* 1.3. Light greens & semantic surface tokens */
   --color-soft-green: #8fb9a8;
   --color-light-green: #cfe5da;
   --color-pale-green: #eaf4ee;
   --color-mint: #cbe3d5;
   --color-page: #f6faf7;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
+  --color-surface-muted: #eaf4ee;
+  --color-border-subtle: #cfe5da;
 
-  /* 1.4. Accents and text */
+  /* 1.4. Accents & semantic text tokens */
   --color-gold: #c9a227;
   --color-champagne: #d8b866;
+  --color-heading: #18382d;
+  --color-accent: #295a50;
+  --color-eyebrow: #406a5c;
   --color-ink: #252c29;
   --color-ink-muted: #52645b;
 }
 
-/* ===== 2. BASE STYLES ===== */
+/* ===== 2. BASE STYLES & LIGHT/DARK OVERRIDES ===== */
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --color-page: #0b1713;
+    --color-surface: #12251f;
+    --color-surface-elevated: #173028;
+    --color-surface-muted: #18322a;
+    --color-pale-green: #152b24;
+    --color-mint: #0e1e19;
+    --color-border-subtle: #294d40;
+    --color-heading: #ecf7f2;
+    --color-accent: #5fd4b3;
+    --color-eyebrow: #8ecab6;
+    --color-ink: #dcebe4;
+    --color-ink-muted: #9cb8ac;
+  }
+
   body {
     font-family: var(--font-body);
     font-weight: 500;
     line-height: 1.5;
     color: var(--color-ink);
     background-color: var(--color-page);
+    transition: background-color 180ms ease, color 180ms ease;
   }
 
   h1,
@@ -44,6 +73,16 @@
   h5,
   h6 {
     font-family: var(--font-heading);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-subtle) transparent;
+  }
+
+  ::selection {
+    background-color: rgba(41, 90, 80, 0.25);
+    color: var(--color-heading);
   }
 }
 

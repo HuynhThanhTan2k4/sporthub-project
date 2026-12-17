@@ -6,6 +6,7 @@ import SearchResultsPage from "./pages/search-results/search-results";
 import FieldDetailPage from "./pages/field-detail/field-detail";
 import BookingPage from "./pages/booking/booking";
 import { AuthProvider } from "./contexts/auth-context";
+import ThemeProvider from "./contexts/theme-context";
 
 function ScrollToLocation() {
   const { pathname, hash } = useLocation();
@@ -109,7 +110,8 @@ function OwnerRoutes() {
 
 function App() {
   return (
-    <AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
       <ScrollToLocation />
       <Routes>
         <Route path="/admin/*" element={<AdminRoutes />} />
@@ -146,7 +148,8 @@ function App() {
           }
         />
       </Routes>
-    </AuthProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 
