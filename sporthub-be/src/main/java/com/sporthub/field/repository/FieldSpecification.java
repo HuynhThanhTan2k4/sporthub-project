@@ -1,16 +1,21 @@
 package com.sporthub.field.repository;
 
+import com.sporthub.booking.entity.Booking;
 import com.sporthub.common.util.TextNormalizer;
 import com.sporthub.field.entity.Field;
+import com.sporthub.field.entity.PricingRule;
 import com.sporthub.field.entity.SubField;
-import jakarta.persistence.criteria.Subquery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,13 +26,26 @@ public final class FieldSpecification {
 
     private FieldSpecification() {}
 
-    // ===== 1. ĐIỂM VÀO CÔNG KHAI: TẦNG 1 (KHỚP CHẶT) & TẦNG 2 (TÌM MỜ DỰ PHÒNG) =====
-    public static Specification<Field> buildStrictFilter(String q, List<String> wards, List<String> types) {
-        return buildFilter(q, wards, types, false);
+    public static Specification<Field> buildStrictFilter(
+            String q,
+            List<String> wards,
+            List<String> types,
+            LocalDate playDate,
+            LocalTime startTime,
+            OffsetDateTime now
+    ) {
+        return buildFilter(q, wards, types, playDate, startTime, now, false);
     }
 
-    public static Specification<Field> buildFuzzyFilter(String q, List<String> wards, List<String> types) {
-        return buildFilter(q, wards, types, true);
+    public static Specification<Field> buildFuzzyFilter(
+            String q,
+            List<String> wards,
+            List<String> types,
+            LocalDate playDate,
+            LocalTime startTime,
+            OffsetDateTime now
+    ) {
+        return buildFilter(q, wards, types, playDate, startTime, now, true);
     }
 
     public static boolean canUseFuzzyFallback(String q) {
@@ -39,37 +57,39 @@ public final class FieldSpecification {
         return !Character.isDigit(lastChar);
     }
 
-    // ===== 2. GHÉP BỘ LỌC CHUNG: (TỪ KHÓA q OR PHƯỜNG) AND LOẠI SÂN =====
-    private static Specification<Field> buildFilter(String q, List<String> wards, List<String> types, boolean isFuzzy) {
+    // ===== GHÉP BỘ LỌC CHUẨN: ACTIVE AND TỪ KHÓA q AND PHƯỜNG AND LOẠI SÂN AND CÒN CA TRỐNG =====
+    private static Specification<Field> buildFilter(
+            String q,
+            List<String> wards,
+            List<String> types,
+            LocalDate playDate,
+            LocalTime startTime,
+            OffsetDateTime now,
+            boolean isFuzzy
+    ) {
         List<Specification<Field>> specs = new ArrayList<>();
+        specs.add((root, query, cb) -> cb.equal(root.get("status"), "ACTIVE"));
+
         String normalizedKeyword = TextNormalizer.normalize(q);
         List<String> normalizedWards = normalizeList(wards);
 
-        if (!normalizedKeyword.isEmpty() || !normalizedWards.isEmpty()) {
+        if (!normalizedKeyword.isEmpty()) {
             String rawLower = q == null ? "" : q.trim().toLowerCase();
-            specs.add((root, query, cb) -> {
-                List<Predicate> keywordOrWard = new ArrayList<>();
+            specs.add((root, query, cb) -> isFuzzy
+                    ? buildFuzzyKeywordPredicate(root, query, cb, normalizedKeyword)
+                    : buildStrictKeywordPredicate(root, cb, normalizedKeyword, rawLower));
+        }
 
-                if (!normalizedKeyword.isEmpty()) {
-                    Predicate keywordPredicate = isFuzzy
-                            ? buildFuzzyKeywordPredicate(root, query, cb, normalizedKeyword)
-                            : buildStrictKeywordPredicate(root, cb, normalizedKeyword, rawLower);
-                    keywordOrWard.add(keywordPredicate);
-                }
-
-                if (!normalizedWards.isEmpty()) {
-                    keywordOrWard.add(unaccentLower(cb, root.get("ward")).in(normalizedWards));
-                }
-
-                return cb.or(keywordOrWard.toArray(Predicate[]::new));
-            });
+        if (!normalizedWards.isEmpty()) {
+            specs.add((root, query, cb) -> unaccentLower(cb, root.get("ward")).in(normalizedWards));
         }
 
         addTypeSpec(specs, types);
-        return specs.isEmpty() ? Specification.unrestricted() : Specification.allOf(specs);
+        addAvailabilitySpec(specs, types, playDate, startTime, now);
+
+        return Specification.allOf(specs);
     }
 
-    // Lọc cụm sân có ít nhất 1 sân con ACTIVE thuộc loại sân được chọn (EXISTS tránh trùng dòng)
     private static void addTypeSpec(List<Specification<Field>> specs, List<String> types) {
         List<String> normalizedTypes = normalizeList(types);
         if (normalizedTypes.isEmpty()) {
@@ -88,7 +108,56 @@ public final class FieldSpecification {
         });
     }
 
-    // ===== 3. XỬ LÝ TỪ KHÓA TẦNG 1 (KHỚP CHẶT) & TẦNG 2 (TÌM MỜ PG_TRGM) =====
+    // Lọc cụm sân có ít nhất 1 sân con ACTIVE có cấu hình khung giờ startTime và chưa bị BOOKED / HOLDING
+    private static void addAvailabilitySpec(
+            List<Specification<Field>> specs,
+            List<String> types,
+            LocalDate playDate,
+            LocalTime startTime,
+            OffsetDateTime now
+    ) {
+        if (startTime == null) {
+            return;
+        }
+        LocalDate effectiveDate = playDate != null ? playDate : LocalDate.now();
+        List<String> normalizedTypes = normalizeList(types);
+
+        specs.add((root, query, cb) -> {
+            Subquery<Long> sfSub = query.subquery(Long.class);
+            Root<SubField> sf = sfSub.from(SubField.class);
+            Root<PricingRule> pr = sfSub.from(PricingRule.class);
+
+            Subquery<Long> bkSub = sfSub.subquery(Long.class);
+            Root<Booking> bk = bkSub.from(Booking.class);
+            Predicate confirmed = cb.equal(bk.get("status"), "CONFIRMED");
+            Predicate holding = cb.and(
+                    cb.equal(bk.get("status"), "PENDING"),
+                    cb.greaterThan(bk.get("expiresAt"), now)
+            );
+            bkSub.select(bk.get("id")).where(
+                    cb.equal(bk.get("subFieldId"), sf.get("id")),
+                    cb.equal(bk.get("bookingDate"), effectiveDate),
+                    cb.equal(bk.get("startTime"), startTime),
+                    cb.or(confirmed, holding)
+            );
+
+            List<Predicate> sfPredicates = new ArrayList<>();
+            sfPredicates.add(cb.equal(sf.get("fieldId"), root.get("id")));
+            sfPredicates.add(cb.equal(sf.get("status"), "ACTIVE"));
+            sfPredicates.add(cb.equal(pr.get("fieldId"), root.get("id")));
+            sfPredicates.add(cb.equal(pr.get("fieldType"), sf.get("fieldType")));
+            sfPredicates.add(cb.isTrue(pr.get("isActive")));
+            sfPredicates.add(cb.equal(pr.get("startTime"), startTime));
+            if (!normalizedTypes.isEmpty()) {
+                sfPredicates.add(unaccentLower(cb, sf.get("fieldType")).in(normalizedTypes));
+            }
+            sfPredicates.add(cb.not(cb.exists(bkSub)));
+
+            sfSub.select(sf.get("id")).where(sfPredicates.toArray(Predicate[]::new));
+            return cb.exists(sfSub);
+        });
+    }
+
     private static Predicate buildStrictKeywordPredicate(
             Root<Field> root, CriteriaBuilder cb, String normalizedKeyword, String rawLower
     ) {
@@ -96,7 +165,6 @@ public final class FieldSpecification {
         boolean endsWithDigit = Character.isDigit(lastChar);
         List<Expression<String>> columns = searchableColumns(root, cb);
 
-        // Từ khóa ngắn (< 4 ký tự) hoặc kết thúc bằng số (vd: "quan 1"): giữ ranh giới số
         if (endsWithDigit || normalizedKeyword.length() < 4) {
             List<Predicate> predicates = new ArrayList<>();
             for (Expression<String> col : columns) {
@@ -106,12 +174,9 @@ public final class FieldSpecification {
         }
 
         String strictPhrase = normalizeForFuzzy(normalizedKeyword);
-
-        // Bỏ tiền tố "đường " khi tìm địa chỉ, nhưng giữ nguyên nếu gõ tên đường "Dương..."
         if (!rawLower.startsWith("dương ") && strictPhrase.startsWith("duong ") && strictPhrase.length() > 6) {
             strictPhrase = strictPhrase.substring(6).trim();
         }
-        // Đồng bộ "sân bóng đá / sân đá bóng / sân bóng / sân banh <tên>" về "sân <tên>"
         strictPhrase = strictPhrase.replaceFirst("^san (bong da|da bong|bong|banh)\\s+", "san ");
 
         String orderedPattern = "%" + String.join("%", strictPhrase.split("\\s+")) + "%";
@@ -120,8 +185,6 @@ public final class FieldSpecification {
         List<Predicate> predicates = new ArrayList<>();
         for (Expression<String> col : columns) {
             Expression<String> targetExpr = searchableExpr(cb, col);
-            // Khi người dùng gõ dính liền không dấu cách (vd: "TânBình", "ThủĐức", "ChảoLửa"),
-            // lược khoảng trắng của cột để so khớp ngay ở Tầng 1 mà vẫn giữ đúng thứ tự chữ
             if (isGluedKeyword) {
                 targetExpr = cb.function("replace", String.class, targetExpr, cb.literal(" "), cb.literal(""));
             }
@@ -138,7 +201,6 @@ public final class FieldSpecification {
                 "word_similarity", Double.class, cb.literal(fuzzyKeyword), combinedSearchableText(root, cb)
         );
 
-        // Ưu tiên xếp sân có điểm tương đồng cao nhất lên đầu (bỏ qua khi query COUNT)
         if (query != null && query.getResultType() != Long.class && query.getResultType() != long.class) {
             query.orderBy(
                     cb.desc(scoreExpr),
@@ -166,7 +228,6 @@ public final class FieldSpecification {
         return cb.or(predicates.toArray(Predicate[]::new));
     }
 
-    // ===== 4. HÀM HỖ TRỢ CHUẨN HÓA POSTGRESQL =====
     private static List<String> normalizeList(List<String> values) {
         if (values == null) {
             return List.of();

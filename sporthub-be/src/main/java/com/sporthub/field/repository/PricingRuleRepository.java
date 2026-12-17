@@ -19,6 +19,8 @@ public interface PricingRuleRepository extends JpaRepository<PricingRule, Long> 
     // ===== 1. LẤY TOÀN BỘ KHUNG GIỜ ĐANG BẬT CỦA CỤM SÂN (XẾP TĂNG DẦN THEO GIỜ BẮT ĐẦU) =====
     List<PricingRule> findByFieldIdAndIsActiveTrueOrderByStartTimeAsc(Long fieldId);
 
+    List<PricingRule> findByFieldIdOrderByFieldTypeAscStartTimeAsc(Long fieldId);
+
     // ===== 2. TÍNH GIỜ HOẠT ĐỘNG ĐỘNG TỪ MIN(start_time) VÀ MAX(end_time) =====
     @Query("""
             SELECT MIN(p.startTime) AS openTime, MAX(p.endTime) AS closeTime

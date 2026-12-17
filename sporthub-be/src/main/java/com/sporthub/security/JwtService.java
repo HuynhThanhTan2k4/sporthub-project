@@ -19,12 +19,12 @@ public class JwtService {
         this.jwtEncoder = jwtEncoder;
     }
 
-    // Tạo token HS256 có thời hạn 60 phút, subject là id người dùng
-    public String generateToken(Long userId) {
+    public String generateToken(Long userId, String role) {
         Instant now = Instant.now();
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .subject(userId.toString())
+                .claim("role", role == null ? "PLAYER" : role)
                 .issuedAt(now)
                 .expiresAt(now.plus(60, ChronoUnit.MINUTES))
                 .build();

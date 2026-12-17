@@ -39,6 +39,8 @@ export function useFieldSearch(filterQueryKey) {
         q: filters.fieldName,
         wards: filters.wards,
         types: filters.fieldTypes,
+        date: filters.playDate,
+        time: filters.startTime,
       }).finally(() => {
         pendingRequests.delete(filterQueryKey);
       });

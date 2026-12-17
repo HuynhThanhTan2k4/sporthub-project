@@ -1,5 +1,6 @@
 import { Star, MapPin, Phone, Map, ArrowRight } from "lucide-react";
 import Button from "./ui/button";
+import { handleFieldImageError } from "../utils/image-utils";
 
 /**
  * Component Thẻ Sân Bóng (Field Card)
@@ -16,6 +17,7 @@ export default function FieldCard({ field, onBooking }) {
           <img
             src={field.coverImage}
             alt={field.name}
+            onError={handleFieldImageError}
             className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
             loading="lazy"
           />

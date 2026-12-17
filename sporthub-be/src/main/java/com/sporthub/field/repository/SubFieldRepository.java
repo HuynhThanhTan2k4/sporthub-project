@@ -24,4 +24,8 @@ public interface SubFieldRepository extends JpaRepository<SubField, Long> {
     List<FieldTypeRow> findActiveFieldTypesByFieldIds(@Param("fieldIds") List<Long> fieldIds);
     // ===== 2. LẤY DANH SÁCH SÂN CON ĐANG HOẠT ĐỘNG CỦA 1 CỤM SÂN (XẾP THEO TÊN SÂN) =====
     List<SubField> findByFieldIdAndStatusOrderByNameAsc(Long fieldId, String status);
+
+    List<SubField> findByFieldIdOrderByNameAsc(Long fieldId);
+
+    long countByFieldIdInAndStatus(List<Long> fieldIds, String status);
 }

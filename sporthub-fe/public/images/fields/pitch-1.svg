@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="sky1" x1="0" y1="0" x2="800" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#091815"/>
+      <stop offset="1" stop-color="#18382D"/>
+    </linearGradient>
+    <linearGradient id="turf1" x1="400" y1="190" x2="400" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1F5C44"/>
+      <stop offset="1" stop-color="#133F2E"/>
+    </linearGradient>
+    <radialGradient id="beamL" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(130 60) rotate(55) scale(380 210)">
+      <stop offset="0" stop-color="#F8E7B0" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#F8E7B0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="beamR" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(670 60) rotate(125) scale(380 210)">
+      <stop offset="0" stop-color="#F8E7B0" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#F8E7B0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky1)"/>
+  <ellipse cx="130" cy="60" rx="340" ry="240" fill="url(#beamL)"/>
+  <ellipse cx="670" cy="60" rx="340" ry="240" fill="url(#beamR)"/>
+  <rect x="118" y="36" width="28" height="165" fill="#0D221D"/>
+  <rect x="104" y="28" width="56" height="22" rx="4" fill="#D8B866"/>
+  <rect x="654" y="36" width="28" height="165" fill="#0D221D"/>
+  <rect x="640" y="28" width="56" height="22" rx="4" fill="#D8B866"/>
+  <path d="M0 198H800V500H0V198Z" fill="url(#turf1)"/>
+  <path d="M0 238H800M0 286H800M0 344H800M0 414H800" stroke="#287054" stroke-width="24" stroke-opacity="0.35"/>
+  <polygon points="150,224 650,224 760,470 40,470" stroke="#EAF4EE" stroke-opacity="0.82" stroke-width="3" fill="none"/>
+  <line x1="400" y1="224" x2="400" y2="470" stroke="#EAF4EE" stroke-opacity="0.75" stroke-width="2.5"/>
+  <ellipse cx="400" cy="336" rx="86" ry="38" stroke="#EAF4EE" stroke-opacity="0.78" stroke-width="2.5"/>
+  <circle cx="400" cy="336" r="4.5" fill="#D8B866"/>
+  <polygon points="315,224 485,224 505,268 295,268" stroke="#EAF4EE" stroke-opacity="0.7" stroke-width="2" fill="none"/>
+  <polygon points="245,470 555,470 520,398 280,398" stroke="#EAF4EE" stroke-opacity="0.7" stroke-width="2" fill="none"/>
+</svg>

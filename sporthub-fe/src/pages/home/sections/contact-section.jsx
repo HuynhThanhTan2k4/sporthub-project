@@ -24,12 +24,30 @@ const CONTACT_ROLE_CONFIG = {
 };
 
 // ===== 2. COMPONENT SECTION 6: KẾT NỐI & HỢP TÁC =====
+import { submitContactInquiry } from "../../../services/engagement-api";
+
 export default function ContactSection() {
   const [selectedRole, setSelectedRole] = useState("player");
   const roleInfo = CONTACT_ROLE_CONFIG[selectedRole];
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    const fullName = form.querySelector("#ho-ten-lien-he")?.value?.trim() || "";
+    const phone = form.querySelector("#so-dien-thoai-lien-he")?.value?.trim() || "";
+    const message = form.querySelector("#noi-dung-lien-he")?.value?.trim() || "";
+    if (!fullName || !phone || !message) return;
+    try {
+      await submitContactInquiry({
+        senderRole: selectedRole === "field-owner" ? "FIELD_OWNER" : "PLAYER",
+        fullName,
+        phone,
+        message,
+      });
+      form.reset();
+    } catch {
+      // handled silently if offline
+    }
   };
 
   return (

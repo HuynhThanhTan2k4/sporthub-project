@@ -5,16 +5,15 @@ import {
   ArrowRight,
   ChevronDown,
   Clock,
-  FlaskConical,
   Loader2,
   RotateCcw,
 } from "lucide-react";
+import { cancelBookingOrder, confirmBookingPayment } from "../../../services/booking-api";
 import { formatWeekdayAndDate } from "../../../utils/date-utils";
 import { formatCurrencyVnd } from "../../../utils/format-utils";
 import QrPaymentBox from "./qr-payment-box";
 import Button from "../../../components/ui/button";
 
-// ===== 1. ĐỊNH DẠNG ĐỒNG HỒ MM:SS =====
 function formatCountdown(totalSeconds) {
   const safeSeconds = Math.max(0, totalSeconds);
   const minutes = String(Math.floor(safeSeconds / 60)).padStart(2, "0");
@@ -22,7 +21,6 @@ function formatCountdown(totalSeconds) {
   return `${minutes}:${seconds}`;
 }
 
-// ===== 2. BƯỚC 4: THANH TOÁN & GIỮ CHỖ 3 PHÚT =====
 export default function StepPaymentCheckout({
   field,
   selectedDate,
@@ -36,10 +34,12 @@ export default function StepPaymentCheckout({
   const [selectedMethod, setSelectedMethod] = useState(() =>
     isPeakHour ? "QR_DEPOSIT" : "PAY_LATER"
   );
+  const [expiresAtMs] = useState(() => bookingOrder.expiresAtMs || Date.now() + 180 * 1000);
   const [secondsLeft, setSecondsLeft] = useState(() =>
-    Math.max(0, Math.ceil((bookingOrder.expiresAt - Date.now()) / 1000))
+    Math.max(0, Math.ceil((expiresAtMs - Date.now()) / 1000))
   );
   const [isVerifying, setIsVerifying] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
   const [verifyError, setVerifyError] = useState("");
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
@@ -47,17 +47,15 @@ export default function StepPaymentCheckout({
   const isExpired = secondsLeft <= 0;
   const isUrgent = secondsLeft > 0 && secondsLeft <= 30;
 
-  // Đếm ngược đồng bộ theo mốc expiresAt để không lệch giây khi đổi tab
   useEffect(() => {
     if (isExpired) return;
     const timer = setInterval(() => {
-      const remaining = Math.max(0, Math.ceil((bookingOrder.expiresAt - Date.now()) / 1000));
+      const remaining = Math.max(0, Math.ceil((expiresAtMs - Date.now()) / 1000));
       setSecondsLeft(remaining);
     }, 1000);
     return () => clearInterval(timer);
-  }, [bookingOrder.expiresAt, isExpired]);
+  }, [expiresAtMs, isExpired]);
 
-  // Cho phép nhấn phím Escape để đóng hộp thoại xác nhận hủy
   useEffect(() => {
     if (!isCancelModalOpen) return;
     const handleKeyDown = (event) => {
@@ -69,7 +67,7 @@ export default function StepPaymentCheckout({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isCancelModalOpen]);
 
-  // Danh sách tùy chọn thanh toán: khung giờ vàng tự động ẩn "Thanh toán khi đá xong"
+  const depositPercent = bookingOrder.depositPercent ?? selectedBooking.slot.depositPercent ?? 30;
   const paymentOptions = [
     ...(!isPeakHour
       ? [
@@ -84,7 +82,7 @@ export default function StepPaymentCheckout({
       : []),
     {
       id: "QR_DEPOSIT",
-      title: "Thanh toán cọc 30% qua QR",
+      title: `Thanh toán cọc ${depositPercent}% qua QR`,
       description: "Chuyển khoản nhanh qua VietQR / MoMo; phần còn lại thanh toán tại sân.",
       amount: bookingOrder.depositAmount,
       amountLabel: formatCurrencyVnd(bookingOrder.depositAmount),
@@ -101,38 +99,52 @@ export default function StepPaymentCheckout({
   const activeOption =
     paymentOptions.find((item) => item.id === selectedMethod) || paymentOptions[0];
   const isQrMethod = activeOption.id !== "PAY_LATER";
+  const activeBankQr =
+    activeOption.id === "QR_FULL" ? bookingOrder.fullBankQr : bookingOrder.bankQr;
 
   const handleSelectMethod = (methodId) => {
     setSelectedMethod(methodId);
     setVerifyError("");
   };
 
-  // Xử lý bấm "ĐẶT SÂN" (trả sau) hoặc "TÔI ĐÃ THANH TOÁN" (QR)
-  const handleConfirmPayment = () => {
+  const handleConfirmPayment = async () => {
     if (isExpired || isVerifying) return;
     setVerifyError("");
-
-    if (!isQrMethod) {
-      onCompletePayment({
-        paymentMethod: "PAY_LATER",
-        paymentStatus: "UNPAID",
-        paidAmount: 0,
-      });
-      return;
-    }
-
     setIsVerifying(true);
-    setTimeout(() => {
-      setIsVerifying(false);
-      onCompletePayment({
+    try {
+      const confirmed = await confirmBookingPayment(bookingOrder.bookingCode, {
         paymentMethod: activeOption.id,
-        paymentStatus: activeOption.id === "QR_FULL" ? "PAID" : "PARTIALLY_PAID",
-        paidAmount: activeOption.amount,
+        customerPhone: contactInfo.phone,
       });
-    }, 600);
+      onCompletePayment(confirmed);
+    } catch (error) {
+      setVerifyError(
+        error.message || "Không thể xác nhận thanh toán. Vui lòng kiểm tra lại."
+      );
+      if (error.status === 422) {
+        setSecondsLeft(0);
+      }
+    } finally {
+      setIsVerifying(false);
+    }
   };
 
-  // Trường hợp 3: Hết 3 phút giữ chỗ -> EXPIRED
+  const handleConfirmCancel = async () => {
+    if (isCancelling) return;
+    setIsCancelling(true);
+    try {
+      await cancelBookingOrder(bookingOrder.bookingCode, {
+        customerPhone: contactInfo.phone,
+        reason: "Khách hủy tại bước thanh toán",
+      });
+    } catch {
+      // Nếu đơn đã hết hạn hoặc hủy trước đó vẫn cho quay về trang chi tiết sân
+    } finally {
+      setIsCancelling(false);
+      onCancelHold();
+    }
+  };
+
   if (isExpired) {
     return (
       <div className="rounded-2xl border border-red-200 bg-white p-6 sm:p-8 text-center shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
@@ -144,7 +156,7 @@ export default function StepPaymentCheckout({
         </h1>
         <p className="mx-auto mt-2 max-w-md font-body text-sm text-ink-muted">
           Đơn <strong className="text-forest">{bookingOrder.bookingCode}</strong> đã quá hạn thời
-          gian thanh toán, vui lòng đặt lại sân và thanh toán.
+          gian giữ chỗ, vui lòng chọn lại sân và thanh toán.
         </p>
         <Button onClick={onCancelHold} className="mt-6">
           <RotateCcw size={15} className="text-champagne" />
@@ -156,7 +168,6 @@ export default function StepPaymentCheckout({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-light-green bg-white shadow-[0_2px_8px_rgba(24,56,45,0.04)]">
-      {/* 2.1. Tiêu đề + đồng hồ đếm ngược 03:00 */}
       <div className="flex flex-col gap-3 border-b border-light-green/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
           <h1 className="font-heading text-2xl font-bold uppercase tracking-wide text-forest">
@@ -178,7 +189,7 @@ export default function StepPaymentCheckout({
           >
             <Clock size={14} className={isUrgent ? "text-red-500" : "text-emerald"} />
             <span className="font-body text-xs font-medium">
-              Thời gian thanh toán còn lại{" "}
+              Thời gian giữ chỗ còn lại{" "}
               <strong className="font-bold tabular-nums">
                 {formatCountdown(secondsLeft)}
               </strong>
@@ -202,7 +213,6 @@ export default function StepPaymentCheckout({
         </div>
       </div>
 
-      {/* 2.1b. Khung xổ xuống xem nhanh thông tin sân & thông tin người đặt */}
       {isDetailOpen && (
         <div className="grid grid-cols-1 gap-4 border-b border-light-green/70 bg-page/75 px-5 py-4 sm:grid-cols-2 sm:px-6 font-body text-sm">
           <div className="space-y-1.5">
@@ -222,10 +232,7 @@ export default function StepPaymentCheckout({
               <span>Thời gian:</span>
               <strong className="inline-flex flex-wrap items-center gap-1.5 font-semibold text-forest">
                 <span>{formatWeekdayAndDate(selectedDate)}</span>
-                <span
-                  aria-hidden="true"
-                  className="size-1.5 shrink-0 rounded-full bg-emerald/75"
-                />
+                <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-emerald/75" />
                 <span>
                   {selectedBooking.slot.startTime} – {selectedBooking.slot.endTime}
                 </span>
@@ -270,7 +277,6 @@ export default function StepPaymentCheckout({
         </div>
       )}
 
-      {/* 2.2. Danh sách radio phương thức thanh toán + khung QR (nếu chọn QR) */}
       <div className="space-y-4 p-5 sm:p-6">
         <div role="radiogroup" aria-label="Phương thức thanh toán" className="space-y-3">
           {paymentOptions.map((option) => {
@@ -305,7 +311,7 @@ export default function StepPaymentCheckout({
                 </div>
 
                 {option.amountLabel && (
-                  <span className="shrink-0 font-heading text-lg font-bold text-emerald whitespace-nowrap">
+                  <span className="shrink-0 font-heading text-lg font-bold text-emerald whitespace-nowrap tabular-nums">
                     {option.amountLabel}
                   </span>
                 )}
@@ -314,15 +320,14 @@ export default function StepPaymentCheckout({
           })}
         </div>
 
-        {/* Bung trực tiếp mã QR động ngay khi chọn cọc hoặc trả toàn bộ qua QR */}
         {isQrMethod && (
           <QrPaymentBox
             bookingCode={bookingOrder.bookingCode}
             amount={activeOption.amount}
+            bankQr={activeBankQr}
           />
         )}
 
-        {/* Cảnh báo khi hệ thống kiểm tra chưa nhận được tiền */}
         {verifyError && (
           <div
             role="alert"
@@ -334,7 +339,6 @@ export default function StepPaymentCheckout({
         )}
       </div>
 
-      {/* 2.3. Thanh nút hành động chính */}
       <div className="flex flex-col-reverse gap-2.5 border-t border-light-green/70 bg-page/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <Button
           variant="dangerOutline"
@@ -348,7 +352,7 @@ export default function StepPaymentCheckout({
           {isVerifying ? (
             <>
               <Loader2 size={16} className="animate-spin text-champagne" />
-              <span>Đang kiểm tra giao dịch...</span>
+              <span>Đang xác nhận giao dịch...</span>
             </>
           ) : (
             <>
@@ -359,37 +363,6 @@ export default function StepPaymentCheckout({
         </Button>
       </div>
 
-      {/* 2.4. Thanh giả lập test (chỉ dùng cho bản mock; xóa khi nối Backend thật) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-light-green bg-page px-5 py-2.5 sm:px-6 font-body text-xs text-ink-muted">
-        <span className="inline-flex items-center gap-1.5 font-semibold">
-          <FlaskConical size={13} className="text-emerald" />
-          Công cụ test luồng (chế độ mock):
-        </span>
-        <div className="flex flex-wrap items-center gap-2">
-          {isQrMethod && (
-            <button
-              type="button"
-              onClick={() =>
-                setVerifyError(
-                  "Chưa nhận được giao dịch, vui lòng đợi 5–10 giây hoặc kiểm tra lại app ngân hàng."
-                )
-              }
-              className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 font-semibold text-amber-800 transition-colors hover:bg-amber-100 cursor-pointer"
-            >
-              Giả lập chưa nhận tiền
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setSecondsLeft(0)}
-            className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 font-semibold text-red-700 transition-colors hover:bg-red-100 cursor-pointer"
-          >
-            Giả lập hết 3 phút
-          </button>
-        </div>
-      </div>
-
-      {/* 2.5. Hộp thoại xác nhận khi người dùng bấm Hủy thanh toán */}
       {isCancelModalOpen && (
         <div
           role="dialog"
@@ -411,20 +384,20 @@ export default function StepPaymentCheckout({
                   id="cancel-payment-title"
                   className="font-heading text-xl font-bold uppercase tracking-wide text-forest"
                 >
-                  Xác nhận hủy thanh toán
+                  Xác nhận hủy giữ chỗ
                 </h2>
                 <p className="mt-1.5 font-body text-sm leading-relaxed text-ink-muted">
-                  Đơn <strong className="text-forest">{bookingOrder.bookingCode}</strong> sẽ bị hủy. Bạn có chắc muốn hủy không?
+                  Đơn <strong className="text-forest">{bookingOrder.bookingCode}</strong> sẽ bị hủy và khung giờ sẽ mở lại cho người chơi khác.
                 </p>
               </div>
             </div>
 
             <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
-              <Button variant="secondary" onClick={() => setIsCancelModalOpen(false)}>
+              <Button variant="secondary" onClick={() => setIsCancelModalOpen(false)} disabled={isCancelling}>
                 Tiếp tục thanh toán
               </Button>
-              <Button variant="danger" onClick={onCancelHold}>
-                Xác nhận hủy
+              <Button variant="danger" onClick={handleConfirmCancel} disabled={isCancelling}>
+                {isCancelling ? "Đang hủy..." : "Xác nhận hủy"}
               </Button>
             </div>
           </div>

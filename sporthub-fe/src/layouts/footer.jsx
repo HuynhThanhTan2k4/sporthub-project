@@ -12,11 +12,14 @@ const NAV_LINKS = [
   { label: "Liên hệ", to: "/home#lien-he" },
 ];
 
+import { useState } from "react";
+import { subscribeNewsletter } from "../services/engagement-api";
+
 const FEATURE_LINKS = [
-  { label: "Tìm sân gần bạn", href: "#" },
-  { label: "Đặt sân theo khung giờ", href: "#" },
-  { label: "Quản lý sân", href: "#" },
-  { label: "Thống kê doanh thu", href: "#" },
+  { label: "Tìm sân gần bạn", href: "/fields" },
+  { label: "Đặt sân theo khung giờ", href: "/account/bookings" },
+  { label: "Quản lý sân", href: "/owner" },
+  { label: "Thống kê doanh thu", href: "/admin" },
 ];
 
 const SOCIAL_LINKS = [
@@ -61,8 +64,24 @@ function FooterLinkColumn({ title, items, isExternal = false }) {
 
 // ===== 3. COMPONENT CHÂN TRANG =====
 export default function Footer() {
-  const handleNewsletterSubmit = (e) => {
+  const [newsletterMsg, setNewsletterMsg] = useState(null);
+
+  const handleNewsletterSubmit = async (e) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    const emailInput = form.querySelector('input[type="email"], input');
+    const email = emailInput?.value?.trim();
+    if (!email) {
+      setNewsletterMsg({ type: "error", text: "Vui lòng nhập email hợp lệ." });
+      return;
+    }
+    try {
+      await subscribeNewsletter(email);
+      setNewsletterMsg({ type: "success", text: "Đăng ký nhận tin thành công!" });
+      if (emailInput) emailInput.value = "";
+    } catch (err) {
+      setNewsletterMsg({ type: "error", text: err?.message || "Đăng ký thất bại." });
+    }
   };
 
   return (
@@ -87,6 +106,16 @@ export default function Footer() {
                 tuần.
               </p>
             </div>
+
+            {newsletterMsg && (
+              <p
+                className={`text-xs font-medium ${
+                  newsletterMsg.type === "success" ? "text-champagne" : "text-rose-300"
+                }`}
+              >
+                {newsletterMsg.text}
+              </p>
+            )}
 
             <form
               onSubmit={handleNewsletterSubmit}

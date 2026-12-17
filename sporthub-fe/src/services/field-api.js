@@ -1,11 +1,11 @@
 import apiClient from "./api-client";
+import { FALLBACK_FIELD_IMAGE } from "../utils/image-utils";
 
-// ===== 1. CHUẨN HÓA DỮ LIỆU TỪ BACKEND CHO FIELDCARD =====
 function normalizeField(rawField) {
   return {
     id: rawField.id,
     name: rawField.name,
-    coverImage: rawField.coverImage,
+    coverImage: rawField.coverImage || FALLBACK_FIELD_IMAGE,
     address: rawField.address,
     ward: rawField.ward || "",
     legacyArea: rawField.legacyArea || "",
@@ -17,8 +17,7 @@ function normalizeField(rawField) {
   };
 }
 
-// ===== 2. LẤY & LỌC DANH SÁCH SÂN BÓNG (GET /api/fields) =====
-export async function getFields({ q = "", wards = [], types = [] } = {}) {
+export async function getFields({ q = "", wards = [], types = [], date = "", time = "" } = {}) {
   const params = new URLSearchParams();
 
   if (q.trim()) {
@@ -30,6 +29,12 @@ export async function getFields({ q = "", wards = [], types = [] } = {}) {
   types.forEach((type) => {
     if (type && type.trim()) params.append("type", type.trim());
   });
+  if (date && date.trim()) {
+    params.set("date", date.trim());
+  }
+  if (time && time.trim()) {
+    params.set("time", time.trim());
+  }
 
   const query = params.toString();
   const rawFields = await apiClient.get(query ? `/fields?${query}` : "/fields", {
@@ -44,7 +49,6 @@ export async function getFields({ q = "", wards = [], types = [] } = {}) {
 
 let pendingFeaturedPromise = null;
 
-// ===== 3. LẤY TOP 3 SÂN BÓNG NỔI BẬT CHO TRANG CHỦ =====
 export function getFeaturedFields() {
   if (!pendingFeaturedPromise) {
     pendingFeaturedPromise = apiClient
@@ -63,7 +67,6 @@ export function getFeaturedFields() {
   return pendingFeaturedPromise;
 }
 
-// ===== 4. LẤY DANH SÁCH PHƯỜNG/XÃ ĐANG CÓ SÂN =====
 export async function getFieldWards() {
   const rawWards = await apiClient.get("/fields/wards", {
     skipAuth: true,
@@ -76,7 +79,6 @@ export async function getFieldWards() {
   return rawWards;
 }
 
-// ===== 5. LẤY CHI TIẾT CỤM SÂN & GIỜ HOẠT ĐỘNG (GET /api/fields/{id}) =====
 export async function getFieldDetail(fieldId) {
   const rawField = await apiClient.get(`/fields/${fieldId}`, {
     skipAuth: true,
@@ -93,7 +95,6 @@ export async function getFieldDetail(fieldId) {
   };
 }
 
-// ===== 6. LẤY LỊCH SÂN TRỐNG THEO NGÀY (GET /api/fields/{id}/schedule?date=YYYY-MM-DD) =====
 export async function getFieldSchedule(fieldId, date) {
   const params = new URLSearchParams();
   if (date) {

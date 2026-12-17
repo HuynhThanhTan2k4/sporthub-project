@@ -3,6 +3,7 @@ package com.sporthub.auth.service;
 import com.sporthub.auth.dto.LoginRequest;
 import com.sporthub.auth.dto.LoginResponse;
 import com.sporthub.auth.dto.RegisterRequest;
+import com.sporthub.notification.service.NotificationService;
 import com.sporthub.security.JwtService;
 import com.sporthub.user.dto.UserResponse;
 import com.sporthub.user.entity.User;
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -22,18 +24,20 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final NotificationService notificationService;
 
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService
+            JwtService jwtService,
+            NotificationService notificationService
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.notificationService = notificationService;
     }
 
-    // ===== 1. XỬ LÝ ĐĂNG KÝ TÀI KHOẢN =====
     @Transactional
     public Long register(RegisterRequest request) {
         if (!Objects.equals(request.getPassword(), request.getConfirmPassword())) {
@@ -61,6 +65,7 @@ public class AuthService {
             email = null;
         }
 
+        OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         User user = new User();
         user.setUsername(username);
         user.setFullName(request.getFullName().trim());
@@ -68,15 +73,34 @@ public class AuthService {
         user.setPhone(phone);
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         user.setRole(request.getRole());
-        // Nếu là Chủ sân bóng thì trạng thái là chờ duyệt (PENDING_APPROVAL), Người chơi là ACTIVE
         String accountStatus = "FIELD_OWNER".equals(request.getRole()) ? "PENDING_APPROVAL" : "ACTIVE";
         user.setStatus(accountStatus);
-        user.setCreatedAt(OffsetDateTime.now(ZoneOffset.UTC));
+        user.setCreatedAt(now);
+        user.setUpdatedAt(now);
 
-        return userRepository.save(user).getId();
+        User saved = userRepository.save(user);
+
+        if ("FIELD_OWNER".equals(saved.getRole())) {
+            notificationService.notifyRoles(
+                    List.of("ADMIN", "STAFF"),
+                    "OWNER_APPROVAL_REQUEST",
+                    "Chủ sân mới chờ phê duyệt",
+                    "Tài khoản @" + saved.getUsername() + " (" + saved.getFullName() + " - " + saved.getPhone() + ") vừa đăng ký vai trò Chủ sân bóng.",
+                    "/admin/users"
+            );
+        } else {
+            notificationService.notifyUser(
+                    saved.getId(),
+                    "WELCOME",
+                    "Chào mừng bạn đến với SPORTHUB",
+                    "Tài khoản của bạn đã sẵn sàng. Khám phá lịch sân trống và đặt ca 90 phút ngay hôm nay!",
+                    "/fields"
+            );
+        }
+
+        return saved.getId();
     }
 
-    // ===== 2. XỬ LÝ ĐĂNG NHẬP & PHÁT HÀNH TOKEN =====
     @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest request) {
         String account = request.getAccount().trim();
@@ -89,7 +113,6 @@ public class AuthService {
             throw new SecurityException("Tài khoản hoặc mật khẩu không đúng.");
         }
 
-        // Kiểm tra tài khoản Chủ sân có đang chờ phê duyệt hay không
         if ("PENDING_APPROVAL".equals(user.getStatus())) {
             throw new SecurityException("Tài khoản Chủ sân đang chờ Ban quản trị phê duyệt. Vui lòng liên hệ hỗ trợ.");
         }
@@ -98,17 +121,7 @@ public class AuthService {
             throw new SecurityException("Tài khoản đã bị khóa hoặc không thể đăng nhập.");
         }
 
-        String token = jwtService.generateToken(user.getId());
-
-        UserResponse userResponse = new UserResponse(
-                user.getId(),
-                user.getUsername(),
-                user.getFullName(),
-                user.getPhone(),
-                user.getEmail(),
-                user.getRole()
-        );
-
-        return new LoginResponse("Đăng nhập thành công.", token, userResponse);
+        String token = jwtService.generateToken(user.getId(), user.getRole());
+        return new LoginResponse("Đăng nhập thành công.", token, UserResponse.from(user));
     }
 }

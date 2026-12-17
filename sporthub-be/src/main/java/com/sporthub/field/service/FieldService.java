@@ -12,6 +12,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -24,6 +28,7 @@ import java.util.stream.Stream;
 public class FieldService {
 
     static final List<String> FIELD_TYPE_ORDER = List.of("Sân 5", "Sân 7", "Sân 11");
+    private static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
     private static final Sort DEFAULT_FIELD_SORT = Sort.by(
             Sort.Order.desc("rating"),
@@ -38,37 +43,46 @@ public class FieldService {
         this.subFieldRepository = subFieldRepository;
     }
 
-    // ===== 1. LẤY DANH SÁCH SÂN BÓNG (TÌM KIẾM 2 TẦNG) =====
     @Transactional(readOnly = true)
-    public List<FieldResponse> getFields(String q, List<String> wards, List<String> types) {
-        Specification<Field> strictSpec = FieldSpecification.buildStrictFilter(q, wards, types);
+    public List<FieldResponse> getFields(
+            String q,
+            List<String> wards,
+            List<String> types,
+            LocalDate playDate,
+            LocalTime startTime
+    ) {
+        OffsetDateTime now = OffsetDateTime.now(VN_ZONE);
+        Specification<Field> strictSpec = FieldSpecification.buildStrictFilter(
+                q, wards, types, playDate, startTime, now
+        );
         List<Field> fields = fieldRepository.findAll(strictSpec, DEFAULT_FIELD_SORT);
 
-        // Chỉ khi Tầng 1 không có kết quả và từ khóa hợp lệ mới kích hoạt Tầng 2 (chữa lỗi chính tả)
         if (fields.isEmpty() && FieldSpecification.canUseFuzzyFallback(q)) {
-            Specification<Field> fuzzySpec = FieldSpecification.buildFuzzyFilter(q, wards, types);
+            Specification<Field> fuzzySpec = FieldSpecification.buildFuzzyFilter(
+                    q, wards, types, playDate, startTime, now
+            );
             fields = fieldRepository.findAll(fuzzySpec);
         }
 
         return mapFieldsToResponses(fields);
     }
 
-    // ===== 2. LẤY DANH SÁCH PHƯỜNG/XÃ ĐANG CÓ SÂN =====
     @Transactional(readOnly = true)
     public List<WardOptionResponse> getWardOptions() {
         return fieldRepository.findWardOptions();
     }
 
-    // ===== 3. LẤY TOP 3 SÂN BÓNG NỔI BẬT CHO TRANG CHỦ =====
     @Transactional(readOnly = true)
     public List<FieldResponse> getFeaturedFields() {
         List<Field> featuredFields = fieldRepository
-                .findTop3ByRatingGreaterThanEqualOrderByReviewsCountDescRatingDesc(new BigDecimal("4.0"));
+                .findTop3ByStatusAndRatingGreaterThanEqualOrderByReviewsCountDescRatingDesc(
+                        "ACTIVE",
+                        new BigDecimal("4.0")
+                );
         return mapFieldsToResponses(featuredFields);
     }
 
-    // ===== 4. GOM LOẠI SÂN TỪ SUB_FIELDS (1 QUERY) & CHUYỂN SANG DTO =====
-    private List<FieldResponse> mapFieldsToResponses(List<Field> fields) {
+    public List<FieldResponse> mapFieldsToResponses(List<Field> fields) {
         if (fields.isEmpty()) {
             return List.of();
         }
@@ -81,8 +95,7 @@ public class FieldService {
                 .toList();
     }
 
-    // Dùng chung trong gói field.service (cả FieldService và FieldDetailService)
-    Map<Long, List<String>> loadSortedFieldTypes(List<Long> fieldIds) {
+    public Map<Long, List<String>> loadSortedFieldTypes(List<Long> fieldIds) {
         Map<Long, List<String>> result = new HashMap<>();
 
         for (SubFieldRepository.FieldTypeRow row : subFieldRepository.findActiveFieldTypesByFieldIds(fieldIds)) {
@@ -99,7 +112,7 @@ public class FieldService {
         return result;
     }
 
-    String formatFullAddress(Field field) {
+    public String formatFullAddress(Field field) {
         return Stream.of(field.getStreetAddress(), field.getWard(), field.getCity())
                 .filter(part -> part != null && !part.isBlank())
                 .map(String::trim)

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { formatWeekdayAndDate } from "../../../utils/date-utils";
 import { formatCurrencyVnd } from "../../../utils/format-utils";
+import { handleFieldImageError } from "../../../utils/image-utils";
 import Button from "../../../components/ui/button";
 
 // ===== 1. NHÃN HIỂN THỊ TRẠNG THÁI THANH TOÁN =====
@@ -119,6 +120,7 @@ export default function StepBookingSuccess({
           <img
             src={field.coverImage}
             alt={field.name}
+            onError={handleFieldImageError}
             className="size-20 shrink-0 rounded-xl border border-light-green/70 object-cover"
           />
           <div className="min-w-0 flex-1">
@@ -207,6 +209,10 @@ export default function StepBookingSuccess({
         )}
 
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <Button variant="secondary" to="/account/bookings">
+            <span>Lịch đặt của tôi</span>
+          </Button>
+
           <Button variant="secondary" to="/fields">
             <Search size={15} />
             <span>Đặt thêm sân</span>

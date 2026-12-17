@@ -2,15 +2,7 @@ import { useState } from "react";
 import { Check, Copy, QrCode } from "lucide-react";
 import { formatCurrencyVnd } from "../../../utils/format-utils";
 
-// ===== 1. THÔNG TIN TÀI KHOẢN NHẬN CHUYỂN KHOẢN (MINH HỌA) =====
-const MOCK_BANK_INFO = {
-  bankName: "MB Bank (Ngân hàng Quân Đội)",
-  accountNumber: "0901234567",
-  accountHolder: "SPORTHUB VIET NAM",
-};
-
-// Sinh ma trận chấm QR minh họa 17x17 ổn định theo mã đơn (không phụ thuộc mạng ngoài)
-function buildMockQrCells(seedText) {
+function buildFallbackQrCells(seedText) {
   const size = 17;
   const cells = [];
 
@@ -34,17 +26,14 @@ function buildMockQrCells(seedText) {
     for (let c = 0; c < size; c += 1) {
       const filled = isFinderArea(r, c)
         ? isFinderFilled(r, c)
-        : ((r * 19 + c * 37 + hash) % 5) < 2;
-      if (filled) {
-        cells.push({ r, c });
-      }
+        : (r * 19 + c * 37 + hash) % 5 < 2;
+      if (filled) cells.push({ r, c });
     }
   }
 
   return { size, cells };
 }
 
-// ===== 2. DÒNG THÔNG TIN CHUYỂN KHOẢN CÓ NÚT SAO CHÉP =====
 function TransferRow({ label, value, copyValue, copiedKey, onCopy, highlight = false }) {
   const isCopied = copiedKey === label;
 
@@ -84,16 +73,20 @@ function TransferRow({ label, value, copyValue, copiedKey, onCopy, highlight = f
   );
 }
 
-// ===== 3. KHUNG MÃ QR & THÔNG TIN CHUYỂN KHOẢN (BƯỚC 4) =====
-export default function QrPaymentBox({ bookingCode, amount }) {
+export default function QrPaymentBox({ bookingCode, amount, bankQr }) {
   const [copiedKey, setCopiedKey] = useState("");
-  const qrData = buildMockQrCells(`${bookingCode}-${amount}`);
+  const [useFallbackSvg, setUseFallbackSvg] = useState(!bankQr?.vietQrUrl);
+  const qrData = buildFallbackQrCells(`${bookingCode}-${amount}`);
+
+  const bankName = bankQr?.bankName || "MB Bank (Ngân hàng Quân Đội)";
+  const accountNo = bankQr?.accountNo || "0901234567";
+  const accountName = bankQr?.accountName || "SPORTHUB VIET NAM";
 
   const handleCopy = async (key, text) => {
     try {
       await navigator.clipboard.writeText(String(text));
     } catch {
-      // Bỏ qua nếu trình duyệt chặn quyền clipboard
+      // ignore clipboard errors
     }
     setCopiedKey(key);
     setTimeout(() => {
@@ -104,28 +97,36 @@ export default function QrPaymentBox({ bookingCode, amount }) {
   return (
     <div className="rounded-xl border border-light-green bg-page/70 p-4 sm:p-5">
       <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-start">
-        {/* Cột trái: Ảnh mã QR động (minh họa SVG; khi nối API thay bằng ảnh VietQR) */}
         <div className="flex shrink-0 flex-col items-center">
           <div className="rounded-2xl border border-light-green bg-white p-3 shadow-xs">
-            <svg
-              viewBox={`0 0 ${qrData.size} ${qrData.size}`}
-              className="size-36 sm:size-40 text-forest"
-              role="img"
-              aria-label={`Mã QR thanh toán cho đơn ${bookingCode}`}
-            >
-              <rect width={qrData.size} height={qrData.size} fill="#FFFFFF" />
-              {qrData.cells.map(({ r, c }) => (
-                <rect
-                  key={`${r}-${c}`}
-                  x={c}
-                  y={r}
-                  width={0.92}
-                  height={0.92}
-                  rx={0.14}
-                  fill="currentColor"
-                />
-              ))}
-            </svg>
+            {!useFallbackSvg && bankQr?.vietQrUrl ? (
+              <img
+                src={bankQr.vietQrUrl}
+                alt={`Mã VietQR thanh toán cho đơn ${bookingCode}`}
+                onError={() => setUseFallbackSvg(true)}
+                className="size-40 sm:size-44 rounded-lg object-contain"
+              />
+            ) : (
+              <svg
+                viewBox={`0 0 ${qrData.size} ${qrData.size}`}
+                className="size-36 sm:size-40 text-forest"
+                role="img"
+                aria-label={`Mã QR thanh toán cho đơn ${bookingCode}`}
+              >
+                <rect width={qrData.size} height={qrData.size} fill="#FFFFFF" />
+                {qrData.cells.map(({ r, c }) => (
+                  <rect
+                    key={`${r}-${c}`}
+                    x={c}
+                    y={r}
+                    width={0.92}
+                    height={0.92}
+                    rx={0.14}
+                    fill="currentColor"
+                  />
+                ))}
+              </svg>
+            )}
           </div>
           <span className="mt-2 inline-flex items-center gap-1 font-body text-xs font-semibold text-ink-muted">
             <QrCode size={12} className="text-emerald" />
@@ -133,17 +134,16 @@ export default function QrPaymentBox({ bookingCode, amount }) {
           </span>
         </div>
 
-        {/* Cột phải: Thông tin chuyển khoản thủ công & nút sao chép */}
         <div className="w-full min-w-0 flex-1 divide-y divide-light-green/70">
-          <TransferRow label="Ngân hàng" value={MOCK_BANK_INFO.bankName} />
+          <TransferRow label="Ngân hàng" value={bankName} />
           <TransferRow
             label="Số tài khoản"
-            value={MOCK_BANK_INFO.accountNumber}
-            copyValue={MOCK_BANK_INFO.accountNumber}
+            value={accountNo}
+            copyValue={accountNo}
             copiedKey={copiedKey}
             onCopy={handleCopy}
           />
-          <TransferRow label="Chủ tài khoản" value={MOCK_BANK_INFO.accountHolder} />
+          <TransferRow label="Chủ tài khoản" value={accountName} />
           <TransferRow
             label="Số tiền cần chuyển"
             value={formatCurrencyVnd(amount)}

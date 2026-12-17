@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
+import { AlertCircle, ArrowRight, Loader2, Star } from "lucide-react";
+import { getFieldReviews } from "../../services/engagement-api";
 import { TODAY_DATE, formatWeekdayAndDate } from "../../utils/date-utils";
 import { formatCurrencyVnd } from "../../utils/format-utils";
 import { useFieldDetail } from "../../hooks/use-field-detail";
@@ -26,6 +27,21 @@ export default function FieldDetailPage() {
   const [selectedDate, setSelectedDate] = useState(initialDate);
   const [activeType, setActiveType] = useState("");          // Tab loại sân đang mở (Sân 5 / 7 / 11)
   const [selectedBooking, setSelectedBooking] = useState(null); // Ô 90 phút đang được chọn
+  const [reviews, setReviews] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    getFieldReviews(id)
+      .then((res) => {
+        if (!active) return;
+        const items = Array.isArray(res) ? res : res?.items || [];
+        setReviews(items);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [id]);
 
   // Dữ liệu truyền sẵn từ FieldCard (chỉ dùng khi khớp đúng id trên URL)
   const preloadedField =
@@ -139,6 +155,42 @@ export default function FieldDetailPage() {
           onChangeType={setActiveType}
           onSelectSlot={handleSelectSlot}
         />
+      </section>
+
+      {/* ===== 5.5. ĐÁNH GIÁ TỪ NGƯỜI CHƠI ===== */}
+      <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
+        <div className="rounded-2xl border border-light-green bg-page p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <h2 className="font-heading text-xl font-bold uppercase tracking-wide text-forest">
+              Đánh giá từ người chơi ({reviews.length})
+            </h2>
+          </div>
+          {reviews.length === 0 ? (
+            <p className="font-body text-sm text-ink-muted">
+              Chưa có đánh giá nào cho cụm sân này. Hãy đặt sân và chia sẻ trải nghiệm của bạn!
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {reviews.map((rev) => (
+                <article
+                  key={rev.id}
+                  className="rounded-xl border border-light-green/80 bg-pale-green/40 p-4 space-y-2"
+                >
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-forest">{rev.userName || "Người chơi"}</span>
+                    <span className="inline-flex items-center gap-1 font-bold text-amber-600">
+                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                      {rev.rating}
+                    </span>
+                  </div>
+                  <p className="font-body text-xs italic text-ink-muted leading-relaxed">
+                    "{rev.comment}"
+                  </p>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
       </section>
 
       {/* ===== 6. THANH TÓM TẮT ĐÁY (STICKY) KHI ĐÃ CHỌN 1 Ô ===== */}

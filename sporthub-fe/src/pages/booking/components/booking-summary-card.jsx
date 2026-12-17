@@ -1,6 +1,7 @@
 import { Calendar, Clock, Layers, MapPin, RotateCcw, Zap } from "lucide-react";
 import { formatWeekdayAndDate } from "../../../utils/date-utils";
 import { formatCurrencyVnd } from "../../../utils/format-utils";
+import { handleFieldImageError } from "../../../utils/image-utils";
 
 // ===== THẺ TÓM TẮT ĐƠN ĐẶT SÂN (CỘT PHẢI CỐ ĐỊNH Ở BƯỚC 2–4) =====
 export default function BookingSummaryCard({
@@ -11,7 +12,8 @@ export default function BookingSummaryCard({
   onBackToField,
 }) {
   const { subField, slot, price } = selectedBooking;
-  const depositEstimate = Math.round((price * 0.3) / 1000) * 1000;
+  const depositPercent = slot.depositPercent ?? 30;
+  const depositEstimate = Math.round((price * depositPercent) / 100 / 1000) * 1000;
 
   return (
     <aside
@@ -23,6 +25,7 @@ export default function BookingSummaryCard({
         <img
           src={field.coverImage}
           alt={field.name}
+          onError={handleFieldImageError}
           className="size-16 shrink-0 rounded-xl border border-light-green/70 object-cover"
         />
         <div className="min-w-0 flex-1">

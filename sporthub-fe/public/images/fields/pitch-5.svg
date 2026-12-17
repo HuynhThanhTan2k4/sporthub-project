@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="dusk5" x1="0" y1="0" x2="800" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0C211C"/>
+      <stop offset="0.6" stop-color="#1E473B"/>
+      <stop offset="1" stop-color="#4A4A2E"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="225" fill="url(#dusk5)"/>
+  <g fill="#0E241F">
+    <rect x="40" y="110" width="48" height="115"/>
+    <rect x="98" y="84" width="62" height="141"/>
+    <rect x="172" y="128" width="54" height="97"/>
+    <rect x="570" y="96" width="58" height="129"/>
+    <rect x="640" y="72" width="70" height="153"/>
+    <rect x="722" y="118" width="46" height="107"/>
+  </g>
+  <rect y="220" width="800" height="280" fill="#1A543D"/>
+  <polygon points="120,242 680,242 775,478 25,478" stroke="#EAF4EE" stroke-width="3" fill="#23684D" fill-opacity="0.55"/>
+  <ellipse cx="400" cy="352" rx="90" ry="38" stroke="#D8B866" stroke-width="2.5"/>
+  <polygon points="315,242 485,242 502,286 298,286" stroke="#EAF4EE" stroke-width="2" fill="none"/>
+  <rect x="356" y="196" width="88" height="46" stroke="#FFFFFF" stroke-width="3" fill="none"/>
+</svg>

@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { CalendarX2 } from "lucide-react";
 import Breadcrumb from "../../components/ui/breadcrumb";
 import { useAuth } from "../../hooks/use-auth";
+import { holdBooking } from "../../services/booking-api";
 import BookingStepper from "./components/booking-stepper";
 import BookingSummaryCard from "./components/booking-summary-card";
 import StepContactInfo from "./components/step-contact-info";
@@ -12,20 +13,6 @@ import StepBookingSuccess from "./components/step-booking-success";
 import Button from "../../components/ui/button";
 
 const BOOKING_DRAFT_KEY = "sporthub_booking_draft";
-const HOLD_DURATION_MS = 180 * 1000;
-
-function createMockBookingOrder(selectedDate, selectedBooking) {
-  const compactDate = selectedDate.replace(/-/g, "");
-  const randomDigits = String(Math.floor(1000 + Math.random() * 9000));
-  return {
-    bookingCode: `SPH-${compactDate}-${randomDigits}`,
-    status: "PENDING",
-    paymentStatus: "UNPAID",
-    expiresAt: Date.now() + HOLD_DURATION_MS,
-    totalAmount: selectedBooking.price,
-    depositAmount: Math.round((selectedBooking.price * 0.3) / 1000) * 1000,
-  };
-}
 
 function loadSavedBookingDraft() {
   try {
@@ -41,13 +28,11 @@ function loadSavedBookingDraft() {
   }
 }
 
-// ===== TRANG QUY TRÌNH ĐẶT SÂN (/booking — BƯỚC 2 ĐẾN BƯỚC 5) =====
 export default function BookingPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  // Lấy dữ liệu ca đã chọn ở Bước 1 (ưu tiên location.state, dự phòng sessionStorage khi F5)
   const [draft] = useState(() => {
     const fromState = location.state;
     if (fromState?.field && fromState?.selectedDate && fromState?.selectedBooking) {
@@ -58,6 +43,8 @@ export default function BookingPage() {
 
   const [currentStep, setCurrentStep] = useState(2);
   const [bookingOrder, setBookingOrder] = useState(null);
+  const [isHolding, setIsHolding] = useState(false);
+  const [holdError, setHoldError] = useState("");
   const [contactDraft, setContactDraft] = useState({
     fullName: null,
     phone: null,
@@ -65,7 +52,6 @@ export default function BookingPage() {
     note: "",
   });
 
-  // Suy diễn trực tiếp khi render: ưu tiên nội dung người dùng nhập, nếu chưa sửa thì lấy từ tài khoản
   const contactInfo = {
     fullName: contactDraft.fullName ?? user?.fullName ?? "",
     phone: contactDraft.phone ?? user?.phone ?? "",
@@ -77,7 +63,6 @@ export default function BookingPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [currentStep]);
 
-  // Trường hợp vào thẳng /booking khi chưa chọn ca ở Bước 1
   if (!draft) {
     return (
       <div className="min-h-[70vh] bg-pale-green pt-28 pb-16 px-4">
@@ -107,40 +92,54 @@ export default function BookingPage() {
 
   const handleContactContinue = (cleanContact) => {
     setContactDraft(cleanContact);
+    setHoldError("");
     setCurrentStep(3);
   };
 
-  // Khi xác nhận ở Bước 3 -> tạo đơn PENDING mock & bắt đầu đếm ngược 3 phút ở Bước 4
-  const handleConfirmReview = () => {
-    setBookingOrder(createMockBookingOrder(selectedDate, selectedBooking));
-    setCurrentStep(4);
+  const handleConfirmReview = async () => {
+    if (isHolding) return;
+    setIsHolding(true);
+    setHoldError("");
+    try {
+      const order = await holdBooking({
+        subFieldId: selectedBooking.subField.id,
+        pricingRuleId: selectedBooking.slot.id,
+        bookingDate: selectedDate,
+        customerName: contactInfo.fullName,
+        customerPhone: contactInfo.phone,
+        customerEmail: contactInfo.email || null,
+        note: contactInfo.note || null,
+      });
+
+      setBookingOrder({
+        ...order,
+        expiresAtMs: order.expiresAt
+          ? new Date(order.expiresAt).getTime()
+          : Date.now() + 180 * 1000,
+      });
+      setCurrentStep(4);
+    } catch (error) {
+      setHoldError(error.message || "Không thể giữ chỗ khung giờ này. Vui lòng thử lại.");
+    } finally {
+      setIsHolding(false);
+    }
   };
 
-  // Khi hoàn tất Bước 4 (Đặt sân trả sau hoặc đã đối soát QR) -> sang Bước 5
-  const handleCompletePayment = ({ paymentMethod, paymentStatus, paidAmount }) => {
-    setBookingOrder((prev) =>
-      prev
-        ? {
-            ...prev,
-            status: "CONFIRMED",
-            paymentMethod,
-            paymentStatus,
-            paidAmount,
-            confirmedAt: new Date().toISOString(),
-          }
-        : prev
-    );
+  const handleCompletePayment = (confirmedOrder) => {
+    setBookingOrder((prev) => ({
+      ...prev,
+      ...confirmedOrder,
+    }));
     try {
       sessionStorage.removeItem(BOOKING_DRAFT_KEY);
     } catch {
-      // Bỏ qua nếu trình duyệt chặn sessionStorage
+      // ignore storage errors
     }
     setCurrentStep(5);
   };
 
   return (
     <div className="min-h-screen bg-pale-green text-ink">
-      {/* ===== 1. HEADER GỌN + BREADCRUMB + THANH TIẾN TRÌNH 5 BƯỚC ===== */}
       <section
         aria-label="Tiến trình đặt sân"
         className="relative z-20 pt-24 pb-7 sm:pb-8 bg-linear-to-br from-forest to-emerald shadow-[0_8px_24px_rgba(14,36,31,0.14)]"
@@ -163,11 +162,9 @@ export default function BookingPage() {
         </div>
       </section>
 
-      {/* ===== 2. NỘI DUNG CHÍNH (2 CỘT Ở BƯỚC 2; 1 CỘT Ở BƯỚC 3, 4 & 5) ===== */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 py-6 sm:py-8">
         {currentStep === 2 && (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-            {/* Cột trái: Form nhập thông tin */}
             <div className="lg:col-span-8">
               <StepContactInfo
                 contactInfo={contactInfo}
@@ -177,7 +174,6 @@ export default function BookingPage() {
               />
             </div>
 
-            {/* Cột phải: Thẻ tóm tắt sân đã chọn */}
             <div className="lg:col-span-4 lg:sticky lg:top-24">
               <BookingSummaryCard
                 field={field}
@@ -196,6 +192,8 @@ export default function BookingPage() {
             selectedDate={selectedDate}
             selectedBooking={selectedBooking}
             contactInfo={contactInfo}
+            isSubmitting={isHolding}
+            errorMessage={holdError}
             onEditField={handleBackToField}
             onEditContact={() => setCurrentStep(2)}
             onConfirm={handleConfirmReview}

@@ -1,11 +1,14 @@
 # 1. Bỏ qua toàn bộ file và thư mục nằm trực tiếp ở thư mục gốc PROJECT/
 /*
 
-# 2. Chỉ cho phép theo dõi .gitignore gốc, thư mục sporthub-fe và sporthub-be
+# 2. Chỉ cho phép theo dõi .gitignore gốc, README.md, docs/, thư mục sporthub-fe và sporthub-be
 !/.gitignore
+!/README.md
+!/docs/
 !/sporthub-fe/
 !/sporthub-be/
 
-# 3. Bổ sung chặn file cấu hình chứa thông tin cục bộ/nhạy cảm
+# 3. Bổ sung chặn file cấu hình chứa thông tin cục bộ/nhạy cảm & thư mục upload local
 .env
 sporthub-be/src/main/resources/application.properties
+sporthub-be/uploads/

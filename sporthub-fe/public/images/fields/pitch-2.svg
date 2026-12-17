@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#14332A"/>
+      <stop offset="1" stop-color="#295A50"/>
+    </linearGradient>
+    <linearGradient id="turf2" x1="0" y1="210" x2="0" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#276E51"/>
+      <stop offset="1" stop-color="#164532"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky2)"/>
+  <circle cx="650" cy="96" r="56" fill="#D8B866" fill-opacity="0.28"/>
+  <circle cx="650" cy="96" r="32" fill="#F4DF9E" fill-opacity="0.55"/>
+  <path d="M0 165L120 140L250 155L390 128L540 150L690 135L800 158V215H0V165Z" fill="#0E241F" fill-opacity="0.72"/>
+  <rect y="208" width="800" height="292" fill="url(#turf2)"/>
+  <g stroke="#348564" stroke-opacity="0.35" stroke-width="36">
+    <line x1="110" y1="208" x2="20" y2="500"/>
+    <line x1="255" y1="208" x2="200" y2="500"/>
+    <line x1="400" y1="208" x2="400" y2="500"/>
+    <line x1="545" y1="208" x2="600" y2="500"/>
+    <line x1="690" y1="208" x2="780" y2="500"/>
+  </g>
+  <polygon points="130,232 670,232 770,474 30,474" stroke="#FFFFFF" stroke-opacity="0.84" stroke-width="3" fill="none"/>
+  <ellipse cx="400" cy="342" rx="92" ry="40" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="2.5"/>
+  <line x1="130" y1="342" x2="670" y2="342" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2"/>
+  <rect x="352" y="182" width="96" height="50" stroke="#EAF4EE" stroke-width="3" fill="none"/>
+</svg>

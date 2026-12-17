@@ -57,6 +57,7 @@ public class FieldDetailService {
     @Transactional(readOnly = true)
     public FieldDetailResponse getFieldDetail(Long fieldId) {
         Field field = fieldRepository.findById(fieldId)
+                .filter(f -> "ACTIVE".equals(f.getStatus()))
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy cụm sân bóng."));
 
         List<String> fieldTypes = fieldService.loadSortedFieldTypes(List.of(fieldId))

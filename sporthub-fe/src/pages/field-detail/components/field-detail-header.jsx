@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import Breadcrumb from "../../../components/ui/breadcrumb";
 import Button from "../../../components/ui/button";
+import { handleFieldImageError } from "../../../utils/image-utils";
 
 // ===== KHỐI 1: HEADER GỘP TỔNG QUAN CỤM SÂN (KHÓA CỨNG CHIỀU CAO DESKTOP) =====
 export default function FieldDetailHeader({ field, subFieldGroups = [] }) {
@@ -49,6 +50,7 @@ export default function FieldDetailHeader({ field, subFieldGroups = [] }) {
               <img
                 src={field.coverImage}
                 alt={field.name}
+                onError={handleFieldImageError}
                 className="h-full w-full object-cover object-center"
               />
 

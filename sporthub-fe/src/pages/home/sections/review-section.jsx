@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { Star, MapPin, Quote } from "lucide-react";
+import { getFeaturedReviews } from "../../../services/engagement-api";
 
 // ===== 1. DỮ LIỆU ĐÁNH GIÁ THỰC TỪ NGƯỜI SỬ DỤNG =====
 const FIELD_REVIEWS = [
@@ -33,6 +35,31 @@ const FIELD_REVIEWS = [
 
 // ===== 2. COMPONENT SECTION 5: ĐÁNH GIÁ THỰC TỪ NGƯỜI SỬ DỤNG =====
 export default function ReviewSection() {
+  const [reviews, setReviews] = useState(FIELD_REVIEWS);
+
+  useEffect(() => {
+    let active = true;
+    getFeaturedReviews()
+      .then((res) => {
+        const items = Array.isArray(res) ? res : res?.items;
+        if (active && Array.isArray(items) && items.length > 0) {
+          setReviews(
+            items.map((r) => ({
+              id: r.id,
+              userName: r.userName || r.authorName || "Khách hàng SportHub",
+              fieldName: r.fieldName || "Sân đối tác SportHub",
+              stars: Number(r.rating || 5),
+              rating: Number(r.rating || 5).toFixed(1),
+              comment: r.comment,
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   return (
     <section
       id="danh-gia"
@@ -64,7 +91,7 @@ export default function ReviewSection() {
 
         {/* 2.2. Lưới 3 thẻ đánh giá */}
         <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {FIELD_REVIEWS.map((review) => (
+          {reviews.map((review) => (
             <article
               key={review.id}
               className="flex flex-col rounded-2xl border border-light-green bg-page p-6 sm:p-7 shadow-[0_2px_10px_rgba(24,56,45,0.04)]"
